@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singapore Money Adventure - Primary 1 Math Game</title>
+    <!-- Tailwind CSS for responsive layout and utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for synthesized coin, note, and celebration sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Kid-friendly rounded display font (Fredoka) + clean UI font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef9c3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-kid {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Worksheet-inspired cyan input slots with active glow */
+        .answer-slot {
+            border: 3px solid #06b6d4;
+            background-color: #ffffff;
+            border-radius: 14px;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            box-shadow: 0 3px 0 #cffafe;
+            user-select: none;
+        }
+
+        .answer-slot:hover {
+            transform: translateY(-2px);
+            border-color: #0891b2;
+        }
+
+        .answer-slot.active-slot {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3), 0 4px 0 #93c5fd;
+            transform: scale(1.04);
+        }
+
+        .answer-slot.correct-slot {
+            border-color: #16a34a;
+            background-color: #f0fdf4;
+            color: #15803d;
+            box-shadow: 0 3px 0 #bbf7d0;
+        }
+
+        .answer-slot.wrong-slot {
+            border-color: #dc2626;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            animation: wiggle 0.4s ease-in-out;
+        }
+
+        /* Tactile currency items that students can tap to count */
+        .currency-item {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+            cursor: pointer;
+        }
+
+        .currency-item:hover {
+            transform: translateY(-4px) scale(1.04);
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
+        }
+
+        .currency-item:active {
+            transform: scale(0.95);
+        }
+
+        .currency-counted {
+            position: relative;
+        }
+
+        .currency-counted::after {
+            content: '✓';
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #22c55e;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 3D Pushable Kid-Friendly Buttons */
+        .btn-3d {
+            transition: all 0.12s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: none !important;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Woodland Character Guide Speech Bubble */
+        .guide-bubble {
+            position: relative;
+            background: #ffffff;
+            border: 3px solid #fbbf24;
+            border-radius: 20px;
+            box-shadow: 0 4px 0 #fde68a;
+        }
+
+        @media (min-width: 640px) {
+            .guide-bubble::before {
+                content: '';
+                position: absolute;
+                left: -12px;
+                top: 50%;
+                transform: translateY(-50%);
+                border-width: 10px 12px 10px 0;
+                border-style: solid;
+                border-color: transparent #fbbf24 transparent transparent;
+            }
+            .guide-bubble::after {
+                content: '';
+                position: absolute;
+                left: -8px;
+                top: 50%;
+                transform: translateY(-50%);
+                border-width: 8px 10px 8px 0;
+                border-style: solid;
+                border-color: transparent #ffffff transparent transparent;
+            }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- Confetti overlay for celebrations -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Header Bar -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand / Home Button -->
+            <button onclick="showHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white font-kid font-bold text-xl shadow-md group-hover:scale-105 transition-transform">
+                    $1
+                </div>
+                <div>
+                    <h1 class="font-kid font-bold text-lg sm:text-xl text-sky-900 leading-tight">Money Adventure</h1>
+                    <p class="text-xs font-medium text-sky-600 hidden sm:block">Primary 1 Singapore Math</p>
+                </div>
+            </button>
+
+            <!-- Level Quick Pills (Desktop & Tablet) -->
+            <nav id="top-level-nav" class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                <!-- Populated dynamically by JS -->
+            </nav>
+
+            <!-- Right Controls: Stars & Sound -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="student-badge" class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-300 px-3 py-1 rounded-2xl font-kid font-bold text-emerald-800 text-xs sm:text-sm">
+                    🎒 <span id="student-badge-text">Student</span>
+                </span>
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-inner">
+                    <span class="text-lg">⭐</span>
+                    <span id="total-stars-display" class="font-kid font-bold text-amber-800 text-sm sm:text-base">0 pts (0/6)</span>
+                </div>
+                <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="Toggle Sound"
+                    class="p-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 border-2 border-sky-200 transition-colors">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+                <button id="nav-levels-btn" onclick="showHome()"
+                    class="hidden px-3 py-2 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-kid font-semibold text-sm border-2 border-indigo-200 transition-colors">
+                    Levels
+                </button>
+                <button id="nav-dashboard-btn" onclick="showDashboard()"
+                    class="px-3 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kid font-semibold text-sm border-2 border-emerald-300 transition-colors">
+                    📊 Dashboard
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+
+        <!-- VIEW 0: STUDENT LOGIN SCREEN -->
+        <section id="login-view" class="animate-pop">
+            <div class="bg-white rounded-3xl shadow-2xl border-4 border-sky-300 p-6 sm:p-10 max-w-lg mx-auto">
+                <div class="flex items-center justify-center gap-4 mb-4">
+                    <div id="login-felix-avatar" class="animate-float"></div>
+                    <div id="login-hazel-avatar" class="animate-float" style="animation-delay: 0.5s;"></div>
+                </div>
+                <div class="text-center mb-6">
+                    <span id="login-class-badge" class="inline-block bg-amber-100 text-amber-800 font-kid font-bold text-xs px-3.5 py-1 rounded-full border border-amber-300 mb-2">
+                        🇸🇬 CLASS 1D • PRIMARY 1 MONEY ADVENTURE
+                    </span>
+                    <h2 class="font-kid font-bold text-2xl sm:text-3xl text-slate-800">
+                        Student Explorer Check-In
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                        Enter your <span id="login-class-subtitle" class="font-bold text-sky-700">Class 1D</span> <span class="font-bold text-sky-700">Serial Number (S/N 1–40)</span> to log in and sync your score across devices!
+                    </p>
+                </div>
+
+                <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <!-- Optional Class Selector (shown when ?class=... is not locked in the URL) -->
+                    <div id="class-selector-group">
+                        <label for="login-class-select" class="block font-kid font-bold text-sm text-slate-700 mb-1">
+                            Select Your Class <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="login-class-select" onchange="handleClassSelectionChange()"
+                            class="w-full px-4 py-2.5 rounded-2xl border-3 border-sky-200 focus:border-sky-500 focus:outline-none font-kid font-bold text-base text-slate-800 bg-sky-50/40 cursor-pointer">
+                            <option value="1A">Class 1A</option>
+                            <option value="1B">Class 1B</option>
+                            <option value="1C">Class 1C</option>
+                            <option value="1D" selected>Class 1D</option>
+                            <option value="1E">Class 1E</option>
+                            <option value="1F">Class 1F</option>
+                            <option value="1G">Class 1G</option>
+                            <option value="1H">Class 1H</option>
+                            <option value="1I">Class 1I</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="login-student-sn" class="block font-kid font-bold text-sm text-slate-700 mb-1">
+                            Pupil Serial Number (S/N 1 to 40) <span class="text-rose-500">*</span>
+                        </label>
+                        <input id="login-student-sn" type="number" inputmode="numeric" min="1" max="40" placeholder="Enter S/N (e.g., 1, 12, 35)"
+                            oninput="previewPupilBySN()"
+                            class="w-full px-4 py-3 rounded-2xl border-3 border-sky-200 focus:border-sky-500 focus:outline-none font-kid font-bold text-lg text-slate-800 bg-sky-50/40" />
+                    </div>
+
+                    <!-- Live Valid S/N Preview Badge -->
+                    <div id="sn-preview-box" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-2.5 flex items-center justify-between gap-2">
+                        <span id="sn-preview-label" class="font-kid font-bold text-xs sm:text-sm text-emerald-900">
+                            ✅ Valid Class 1D Serial Number
+                        </span>
+                        <span id="sn-preview-tag" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-kid font-bold text-xs">
+                            S/N 1
+                        </span>
+                    </div>
+
+                    <div id="login-error-box" class="hidden rounded-2xl bg-rose-50 border-2 border-rose-300 px-4 py-2.5 text-rose-800 font-kid font-semibold text-xs sm:text-sm">
+                        Please enter a valid Serial Number (S/N) from 1 to 40.
+                    </div>
+
+                    <button type="submit"
+                        class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-kid font-bold text-lg shadow-[0_4px_0_#047857]">
+                        Log In &amp; Start Adventure 🚀
+                    </button>
+                </form>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm">
+                    <button type="button" onclick="toggleRosterModal(true)"
+                        class="font-kid font-bold text-amber-700 hover:text-amber-900 underline">
+                        📋 Select S/N (1–40)
+                    </button>
+                    <button type="button" onclick="showDashboard()"
+                        class="font-kid font-bold text-sky-600 hover:text-sky-800 underline">
+                        Live Score Dashboard 📊
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Class S/N Reference Modal -->
+            <div id="roster-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+                <div class="bg-white rounded-3xl border-4 border-amber-300 shadow-2xl max-w-md w-full p-5 sm:p-6 max-h-[82vh] flex flex-col">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <h3 id="roster-modal-title" class="font-kid font-bold text-lg sm:text-xl text-slate-800">📋 Class 1D S/N (1–40)</h3>
+                        <button type="button" onclick="toggleRosterModal(false)" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-kid font-bold text-slate-600 text-sm">
+                            ✕
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-500 my-2">Tap your Serial Number below to fill it in:</p>
+                    <div id="roster-list-container" class="overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-2 pr-1 flex-1">
+                        <!-- Populated dynamically from ALLOWED_SNS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: LEVEL SELECTION MAP -->
+        <section id="home-view" class="hidden animate-pop space-y-5">
+            <!-- Woodland Guides Welcome Card -->
+            <div class="bg-white/95 rounded-3xl shadow-xl border-4 border-amber-200 p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="triggerHomeCharacterGreeting('felix')" title="Tap Felix!" class="hover:scale-105 transition-transform focus:outline-none">
+                        <div id="home-felix-avatar" class="animate-float"></div>
+                    </button>
+                    <button type="button" onclick="triggerHomeCharacterGreeting('hazel')" title="Tap Hazel!" class="hover:scale-105 transition-transform focus:outline-none">
+                        <div id="home-hazel-avatar" class="animate-float" style="animation-delay: 0.4s;"></div>
+                    </button>
+                </div>
+                <div class="guide-bubble flex-1 p-3.5 sm:p-4 text-center sm:text-left">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-1">
+                        <span class="font-kid font-bold text-xs sm:text-sm text-amber-800 bg-amber-100 px-3 py-0.5 rounded-full">
+                            🐿️ Woodland Math Trail Guides
+                        </span>
+                        <span class="text-[11px] font-semibold text-slate-400">Tap Felix or Hazel!</span>
+                    </div>
+                    <p id="home-guide-speech" class="font-kid font-medium text-sm sm:text-base text-slate-700">
+                        "Welcome to the Woodland Money Trail! Choose any level below to earn gold stars and unlock the <span class="text-amber-700 font-bold">Golden Acorn Treehouse</span>!"
+                    </p>
+                </div>
+            </div>
+
+            <!-- 6 Level Cards Grid -->
+            <div id="level-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically by renderHomeScreen() -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE GAMEPLAY STAGE -->
+        <section id="game-view" class="hidden flex-col gap-4 animate-pop">
+            <!-- Top Level Info & Progress Bar -->
+            <div class="bg-white rounded-3xl shadow-md border-3 border-sky-200 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span id="level-badge" class="px-3 py-1 rounded-xl bg-sky-500 text-white font-kid font-bold text-sm shadow-sm">
+                            Level 1
+                        </span>
+                        <h2 id="level-title" class="font-kid font-bold text-lg sm:text-xl text-slate-800">
+                            Recognise Money
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div id="question-dots" class="flex items-center gap-1.5"></div>
+                        <span id="question-counter-text" class="font-kid font-bold text-xs sm:text-sm text-slate-500 ml-1">1/5</span>
+                    </div>
+                </div>
+                <p id="level-instruction" class="text-xs sm:text-sm text-slate-600 font-medium">
+                    Look at the coin or note and write its value.
+                </p>
+
+                <!-- Level 6 Finale 5-Stop Trail Banner -->
+                <div id="finale-trail-banner" class="hidden mt-3 pt-3 border-t border-amber-100">
+                    <div class="flex items-center justify-between text-xs font-kid font-bold text-amber-800 mb-2">
+                        <span>🗺️ Journey to the Golden Acorn Treehouse</span>
+                        <span id="finale-step-label">Stop 1 of 5</span>
+                    </div>
+                    <div id="finale-trail-stops" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Squirrel Prompter Speech Bubble -->
+            <div class="flex flex-col sm:flex-row items-center gap-3 px-1">
+                <div class="flex flex-col items-center shrink-0">
+                    <div id="active-guide-avatar"></div>
+                    <span id="active-guide-name" class="mt-0.5 px-2.5 py-0.5 rounded-full font-kid font-bold text-[11px] bg-amber-600 text-white shadow-sm">
+                        Felix the Squirrel
+                    </span>
+                </div>
+                <div class="guide-bubble flex-1 p-3.5 sm:p-4 w-full">
+                    <p id="active-guide-prompt" class="font-kid font-medium text-sm sm:text-base text-slate-700 leading-snug">
+                        Let's solve this together!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Main Interactive Question Board -->
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-4 sm:p-7">
+                <!-- Tap-to-Count Helper Banner (Levels 2 & 4) -->
+                <div id="helper-banner" class="hidden mb-4 flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2 text-xs text-amber-900">
+                    <span class="font-semibold">💡 Tip: Tap any coin or note to mark a green ✓ as you count!</span>
+                    <button type="button" onclick="resetTaps()" class="font-kid font-bold text-amber-700 hover:text-amber-900 underline">
+                        Clear Ticks
+                    </button>
+                </div>
+
+                <!-- Dynamic Question Stage -->
+                <div id="question-stage" class="min-h-[190px] flex flex-col items-center justify-center">
+                    <!-- Populated dynamically by renderQuestion() -->
+                </div>
+
+                <!-- Feedback Banner -->
+                <div id="feedback-box" class="hidden mt-5 rounded-2xl border-2 p-3.5 sm:p-4 flex items-center gap-3">
+                    <span id="feedback-emoji" class="text-2xl sm:text-3xl">🎉</span>
+                    <div>
+                        <p id="feedback-title" class="font-kid font-bold text-base sm:text-lg"></p>
+                        <p id="feedback-desc" class="text-xs sm:text-sm font-medium opacity-90"></p>
+                    </div>
+                </div>
+
+                <!-- On-Screen Touch Keypad -->
+                <div class="mt-5 pt-4 border-t-2 border-slate-100">
+                    <div id="keypad-container" class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                        <!-- Populated dynamically by renderKeypadForSlot() -->
+                    </div>
+                </div>
+
+                <!-- Bottom Action Buttons -->
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" onclick="showHint()"
+                        class="btn-3d px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-kid font-bold text-sm sm:text-base border-2 border-amber-300 shadow-[0_3px_0_#fcd34d]">
+                        💡 Hint
+                    </button>
+
+                    <div class="flex items-center gap-2.5 ml-auto">
+                        <button id="check-btn" type="button" onclick="checkCurrentAnswer()"
+                            class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-kid font-bold text-base sm:text-lg shadow-[0_4px_0_#047857]">
+                            Check Answer ✓
+                        </button>
+                        <button id="next-question-btn" type="button" onclick="nextQuestion()"
+                            class="hidden btn-3d px-6 py-3 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 hover:from-sky-500 hover:to-blue-700 text-white font-kid font-bold text-base sm:text-lg shadow-[0_4px_0_#1d4ed8]">
+                            Next ➜
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: LEVEL COMPLETION CELEBRATION SCREEN -->
+        <section id="complete-view" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 p-6 sm:p-10 max-w-xl mx-auto text-center">
+                <div class="flex items-center justify-center gap-3 sm:gap-5 mb-3">
+                    <div id="complete-felix-avatar" class="animate-float"></div>
+                    <div class="text-5xl sm:text-6xl animate-float" style="animation-delay: 0.3s;">🏆</div>
+                    <div id="complete-hazel-avatar" class="animate-float" style="animation-delay: 0.6s;"></div>
+                </div>
+                <span id="complete-level-tag" class="inline-block bg-amber-100 text-amber-800 font-kid font-bold text-sm px-4 py-1 rounded-full mb-2">
+                    Level 1 Complete!
+                </span>
+                <h2 class="font-kid font-bold text-3xl sm:text-4xl text-slate-800 mb-2">
+                    Super Star Explorer!
+                </h2>
+                <p id="complete-summary" class="text-slate-600 text-sm sm:text-base mb-5">
+                    Felix and Hazel are proud of you! You earned 5 out of 5 stars on this level!
+                </p>
+
+                <!-- Stars Display -->
+                <div id="complete-stars-row" class="flex items-center justify-center gap-2 text-4xl sm:text-5xl mb-7">
+                    ⭐⭐⭐⭐⭐
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="replayCurrentLevel()"
+                        class="btn-3d w-full sm:w-auto px-5 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-kid font-bold text-base border-2 border-sky-300 shadow-[0_4px_0_#7dd3fc]">
+                        🔄 Practise Again
+                    </button>
+                    <button id="next-level-btn" onclick="goToNextLevel()"
+                        class="btn-3d w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-kid font-bold text-base shadow-[0_4px_0_#c2410c]">
+                        Next Level ➜
+                    </button>
+                    <button onclick="showDashboard()"
+                        class="btn-3d w-full sm:w-auto px-5 py-3 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kid font-bold text-base border-2 border-emerald-300 shadow-[0_4px_0_#6ee7b7]">
+                        📊 Leaderboard
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: LIVE SCORE DASHBOARD -->
+        <section id="dashboard-view" class="hidden animate-pop">
+            <div class="bg-white rounded-3xl shadow-xl border-4 border-emerald-200 p-4 sm:p-7">
+                <!-- Dashboard Header -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <span id="dashboard-class-badge" class="inline-block bg-emerald-100 text-emerald-800 font-kid font-bold text-xs px-3 py-1 rounded-full mb-1">
+                            CLASS 1D LIVE LEADERBOARD
+                        </span>
+                        <h2 class="font-kid font-bold text-2xl sm:text-3xl text-slate-800">
+                            📊 Money Adventure Score Dashboard
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            Each question is worth <span class="font-bold text-slate-700">10 points</span> (Max <span class="font-bold text-slate-700">300 pts / 100%</span> across 6 levels).
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="refreshLeaderboardFromGoogleSheet()"
+                            class="btn-3d px-3.5 py-2.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kid font-bold text-sm border-2 border-emerald-300 shadow-[0_3px_0_#6ee7b7]">
+                            🔄 Refresh
+                        </button>
+                        <button onclick="returnFromDashboard()"
+                            class="btn-3d px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-kid font-bold text-sm shadow-[0_3px_0_#0369a1]">
+                            ← Back to Game
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="rounded-3xl bg-sky-50 border-2 border-sky-200 p-4 sm:p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                            👩‍🎓
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Total Players</p>
+                            <p id="kpi-total-players" class="font-kid font-bold text-2xl sm:text-3xl text-slate-800">0</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-3xl bg-amber-50 border-2 border-amber-200 p-4 sm:p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                            📈
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Average Score</p>
+                            <p id="kpi-avg-score" class="font-kid font-bold text-2xl sm:text-3xl text-slate-800">0 pts (0%)</p>
+                        </div>
+                    </div>
+
+                    <div class="rounded-3xl bg-emerald-50 border-2 border-emerald-200 p-4 sm:p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-sm">
+                            🏆
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Top Score</p>
+                            <p id="kpi-top-score" class="font-kid font-bold text-2xl sm:text-3xl text-slate-800">0 pts (0%)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-2xl p-3.5 border border-slate-200 mb-4">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                        <input id="filter-above-80" type="checkbox" onchange="renderDashboardTable()"
+                            class="w-5 h-5 rounded-lg accent-emerald-600 cursor-pointer" />
+                        <span class="font-kid font-bold text-sm sm:text-base text-slate-700">
+                            ⭐ Show only high achievers (Scores above 80% / &gt; 240 pts)
+                        </span>
+                    </label>
+                    <span id="dashboard-sync-status" class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                        ● Live Synced
+                    </span>
+                </div>
+
+                <!-- Leaderboard Table -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-kid font-bold text-xs sm:text-sm border-b-2 border-slate-200">
+                                <th class="py-3 px-3 sm:px-4">Rank</th>
+                                <th class="py-3 px-3 sm:px-4">S/N</th>
+                                <th class="py-3 px-3 sm:px-4">Levels Completed</th>
+                                <th class="py-3 px-3 sm:px-4">Score</th>
+                                <th class="py-3 px-3 sm:px-4">Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <tr>
+                                <td colspan="5" class="py-8 text-center text-slate-400 font-kid">
+                                    Loading leaderboard scores...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="text-center py-3 text-xs text-slate-500 font-medium">
+        Interactive Primary 1 Money Skills • Coins (5¢–$1) & Notes ($2–$100)
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // SHARED MULTI-DEVICE STORAGE SETUP (GOOGLE SHEETS + FIREBASE + FALLBACK)
+        // 1. Google Classroom / Google Sheets: Paste your deployed Google Apps
+        //    Script Web App URL inside GOOGLE_SHEET_WEBAPP_URL below.
+        // 2. Or paste your Firebase config object into STANDALONE_FIREBASE_CONFIG.
+        // =========================================================================
+        const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxZNW7oTnlOOsjJdAo-9-R4XNab8RE5DJIIPiunjwtAcYGVu2ltaI_3deOQOo3LE8Wm/exec";
+        const STANDALONE_FIREBASE_CONFIG = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'p1-money-adventure-class';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : STANDALONE_FIREBASE_CONFIG;
+
+        const LOCAL_STORAGE_PREFIX = 'p1_money_adventure_sn_records_v2_';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let leaderboardRecords = [];
+        let unsubscribeLeaderboard = null;
+
+        function getActiveClassCode() {
+            const params = new URLSearchParams(window.location.search);
+            const urlClass = params.get('class');
+            if (urlClass && urlClass.trim()) {
+                return urlClass.trim().toUpperCase();
+            }
+            if (typeof gameState !== 'undefined' && gameState.className) {
+                return gameState.className.toUpperCase();
+            }
+            const selectEl = document.getElementById('login-class-select');
+            return (selectEl && selectEl.value) ? selectEl.value.toUpperCase() : '1D';
+        }
+
+        function getLocalStorageKey() {
+            return `${LOCAL_STORAGE_PREFIX}${getActiveClassCode()}`;
+        }
+
+        function loadLocalFallbackRecords() {
+            try {
+                const raw = localStorage.getItem(getLocalStorageKey());
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalFallbackRecord(record) {
+            try {
+                const list = loadLocalFallbackRecords();
+                const idx = list.findIndex(r => Number(r.sn) === Number(record.sn));
+                if (idx >= 0) {
+                    const existing = list[idx];
+                    list[idx] = {
+                        ...existing,
+                        ...record,
+                        score: Math.max(Number(existing.score) || 0, Number(record.score) || 0),
+                        levelsCompleted: Math.max(Number(existing.levelsCompleted) || 0, Number(record.levelsCompleted) || 0),
+                        completedLevelsList: record.completedLevelsList || existing.completedLevelsList || '',
+                        starsByLevel: record.starsByLevel || existing.starsByLevel || null
+                    };
+                } else {
+                    list.push(record);
+                }
+                localStorage.setItem(getLocalStorageKey(), JSON.stringify(list));
+                if (!GOOGLE_SHEET_WEBAPP_URL && !db) {
+                    leaderboardRecords = list;
+                    if (typeof renderDashboard === 'function') renderDashboard();
+                }
+            } catch (e) {
+                console.error("Local fallback error:", e);
+            }
+        }
+
+        async function fetchGoogleSheetRecords() {
+            if (!GOOGLE_SHEET_WEBAPP_URL) return;
+            const classCode = getActiveClassCode();
+            const statusBadge = document.getElementById('dashboard-sync-status');
+            try {
+                if (statusBadge) {
+                    statusBadge.textContent = `⏳ Syncing Class ${classCode} with Google Sheet...`;
+                    statusBadge.className = 'text-xs font-semibold text-sky-800 bg-sky-100 px-3 py-1 rounded-full';
+                }
+                const separator = GOOGLE_SHEET_WEBAPP_URL.includes('?') ? '&' : '?';
+                const fetchUrl = `${GOOGLE_SHEET_WEBAPP_URL}${separator}class=${encodeURIComponent(classCode)}`;
+                const response = await fetch(fetchUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                if (Array.isArray(data)) {
+                    leaderboardRecords = data.map(item => ({
+                        id: `${classCode}_SN_${String(Number(item.sn)).padStart(2, '0')}`,
+                        className: classCode,
+                        sn: Number(item.sn),
+                        score: Number(item.score) || 0,
+                        percentage: Number(item.percentage) || 0,
+                        levelsCompleted: Number(item.levelsCompleted) || 0,
+                        completedLevelsList: item.completedLevelsList || item.levelsList || '',
+                        starsByLevel: item.starsByLevel || null,
+                        updatedAt: item.updatedAt || Date.now()
+                    }));
+
+                    if (typeof syncCurrentStudentFromRecords === 'function') {
+                        syncCurrentStudentFromRecords();
+                    }
+                    if (typeof renderDashboard === 'function') {
+                        renderDashboard();
+                    }
+                }
+                if (statusBadge) {
+                    statusBadge.textContent = `● Class ${classCode} Sheet Synced`;
+                    statusBadge.className = 'text-xs font-semibold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full';
+                }
+            } catch (err) {
+                console.error("Google Sheet fetch error:", err);
+                if (statusBadge) {
+                    statusBadge.textContent = '⚠️ Google Sheet Sync Issue';
+                    statusBadge.className = 'text-xs font-semibold text-rose-800 bg-rose-100 px-3 py-1 rounded-full';
+                }
+            }
+        }
+
+        window.switchActiveClassStorage = async function () {
+            leaderboardRecords = loadLocalFallbackRecords();
+            if (typeof renderDashboard === 'function') renderDashboard();
+            if (GOOGLE_SHEET_WEBAPP_URL) {
+                await fetchGoogleSheetRecords();
+            } else if (db && currentUser) {
+                subscribeToFirestoreClass();
+            }
+        };
+
+        window.refreshLeaderboardFromGoogleSheet = function () {
+            if (typeof playSound === 'function') playSound('tap');
+            if (GOOGLE_SHEET_WEBAPP_URL) {
+                fetchGoogleSheetRecords();
+            } else if (typeof renderDashboard === 'function') {
+                renderDashboard();
+            }
+        };
+
+        window.saveProgressToCloud = async function () {
+            if (!gameState.studentSN) return;
+
+            const classCode = getActiveClassCode();
+            const points = getTotalPoints();
+            const maxPoints = 300;
+            const percentage = Math.round((points / maxPoints) * 100);
+            const levelsCompleted = getCompletedLevelsCount();
+            const completedLevelsList = getCompletedLevelsText();
+            const snNum = Number(gameState.studentSN);
+            const docKey = `${classCode}_SN_${String(snNum).padStart(2, '0')}`;
+
+            const payload = {
+                className: classCode,
+                sn: snNum,
+                studentId: `${classCode} S/N ${snNum}`,
+                starsByLevel: JSON.stringify(gameState.starsByLevel),
+                score: points,
+                maxScore: maxPoints,
+                percentage: percentage,
+                levelsCompleted: levelsCompleted,
+                completedLevelsList: completedLevelsList,
+                updatedAt: Date.now()
+            };
+
+            // Always keep local copy updated for instant responsiveness
+            saveLocalFallbackRecord({ id: docKey, ...payload });
+
+            // 1. Sync to Google Apps Script Web App (Google Sheet tab per class) if configured
+            if (GOOGLE_SHEET_WEBAPP_URL) {
+                try {
+                    await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    setTimeout(() => {
+                        fetchGoogleSheetRecords();
+                    }, 1200);
+                } catch (err) {
+                    console.error("Failed to save score to Google Sheet:", err);
+                }
+            }
+
+            // 2. Sync to Firebase Firestore if configured
+            if (!db || !currentUser) return;
+            try {
+                const recordRef = doc(db, 'artifacts', appId, 'public', 'data', `money_leaderboard_${classCode}`, docKey);
+                await setDoc(recordRef, payload, { merge: true });
+            } catch (err) {
+                console.error("Failed to save score to cloud:", err);
+            }
+        };
+
+        window.getLeaderboardRecords = function () {
+            return leaderboardRecords;
+        };
+
+        function subscribeToFirestoreClass() {
+            if (!db || !currentUser) return;
+            if (unsubscribeLeaderboard) unsubscribeLeaderboard();
+            const classCode = getActiveClassCode();
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', `money_leaderboard_${classCode}`);
+            unsubscribeLeaderboard = onSnapshot(colRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                leaderboardRecords = list;
+
+                if (typeof syncCurrentStudentFromRecords === 'function') {
+                    syncCurrentStudentFromRecords();
+                }
+                if (typeof renderDashboard === 'function') {
+                    renderDashboard();
+                }
+            }, (error) => {
+                console.error("Leaderboard listener error:", error);
+            });
+        }
+
+        async function initSharedStorage() {
+            leaderboardRecords = loadLocalFallbackRecords();
+
+            // Listen for cross-tab updates when running in local fallback mode
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === getLocalStorageKey() && !GOOGLE_SHEET_WEBAPP_URL && !db) {
+                    leaderboardRecords = loadLocalFallbackRecords();
+                    if (typeof syncCurrentStudentFromRecords === 'function') syncCurrentStudentFromRecords();
+                    if (typeof renderDashboard === 'function') renderDashboard();
+                }
+            });
+
+            // If Google Sheet Web App URL is provided, fetch records immediately and poll every 20s
+            if (GOOGLE_SHEET_WEBAPP_URL) {
+                await fetchGoogleSheetRecords();
+                setInterval(fetchGoogleSheetRecords, 20000);
+                return;
+            }
+
+            if (!firebaseConfig) {
+                const statusBadge = document.getElementById('dashboard-sync-status');
+                if (statusBadge) {
+                    statusBadge.textContent = '● Local Device Mode (Paste Google Web App URL to Sync)';
+                    statusBadge.className = 'text-xs font-semibold text-amber-800 bg-amber-100 px-3 py-1 rounded-full';
+                }
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (!user) return;
+                    subscribeToFirestoreClass();
+                });
+            } catch (err) {
+                console.error("Storage init error:", err);
+            }
+        }
+
+        initSharedStorage();
+    </script>
+
+    <script>
+        /**
+         * ============================================================================
+         * 0. MULTI-CLASS DETECTION (?class=...) & SERIAL NUMBERS (S/N 1 to 40)
+         * ============================================================================
+         */
+        const ALLOWED_SNS = Array.from({ length: 40 }, (_, i) => i + 1);
+
+        function isValidSN(sn) {
+            return Number.isInteger(sn) && ALLOWED_SNS.includes(sn);
+        }
+
+        function getInitialClassConfig() {
+            const params = new URLSearchParams(window.location.search);
+            const urlClass = params.get('class');
+            if (urlClass && urlClass.trim()) {
+                return {
+                    className: urlClass.trim().toUpperCase(),
+                    lockedByUrl: true
+                };
+            }
+            return {
+                className: '1D',
+                lockedByUrl: false
+            };
+        }
+
+        const initialClassCfg = getInitialClassConfig();
+
+        /**
+         * ============================================================================
+         * 1. TONE.JS SYNTHESIZED SOUND EFFECTS (No External Audio URLs)
+         * ============================================================================
+         */
+        let soundEnabled = true;
+        let synth = null;
+
+        function ensureAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'tap') {
+                    synth.triggerAttackRelease('C5', '32n', now);
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease(['E5', 'B5'], '16n', now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('E3', '16n', now);
+                    synth.triggerAttackRelease('C3', '8n', now + 0.12);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.1);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.2);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.3);
+                }
+            } catch (e) {
+                // Ignore audio context restrictions before user gesture
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('tap');
+        }
+
+        /**
+         * ============================================================================
+         * 2. SINGAPORE COINS & NOTES SVG GENERATORS + TAP-TO-COUNT HELPERS
+         * ============================================================================
+         */
+        function toggleTapCurrency(el) {
+            if (!el) return;
+            el.classList.toggle('currency-counted');
+            playSound('coin');
+        }
+
+        function resetTaps() {
+            playSound('tap');
+            document.querySelectorAll('.currency-counted').forEach(el => {
+                el.classList.remove('currency-counted');
+            });
+        }
+
+        function renderCurrencySVG(denom, interactive = true, extraClass = '') {
+            const tapAttr = interactive ? `onclick="toggleTapCurrency(this)"` : '';
+            const baseClass = `currency-item inline-flex items-center justify-center select-none ${extraClass}`;
+
+            // Singapore Coins: 5c, 10c, 20c, 50c, 1d ($1)
+            const coinConfigs = {
+                '5c':  { size: 48, num: '5',  unit: 'CENTS',  outer: '#eab308', inner: '#fef08a', ring: '#a16207', text: '#713f12' },
+                '10c': { size: 52, num: '10', unit: 'CENTS',  outer: '#cbd5e1', inner: '#f8fafc', ring: '#64748b', text: '#1e293b' },
+                '20c': { size: 58, num: '20', unit: 'CENTS',  outer: '#cbd5e1', inner: '#f1f5f9', ring: '#475569', text: '#1e293b' },
+                '50c': { size: 64, num: '50', unit: 'CENTS',  outer: '#94a3b8', inner: '#f8fafc', ring: '#334155', text: '#0f172a' },
+                '1d':  { size: 68, num: '$1', unit: 'DOLLAR', outer: '#eab308', inner: '#f8fafc', ring: '#a16207', text: '#1e293b', isDollarCoin: true }
+            };
+
+            if (coinConfigs[denom]) {
+                const c = coinConfigs[denom];
+                const s = c.size;
+                const r = s / 2 - 2;
+                const innerR = r - (c.isDollarCoin ? 7 : 5);
+                return `
+                <div ${tapAttr} class="${baseClass}" title="${c.num} ${c.unit}">
+                    <svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">
+                        <circle cx="${s/2}" cy="${s/2}" r="${r}" fill="${c.outer}" stroke="${c.ring}" stroke-width="2.5"/>
+                        <circle cx="${s/2}" cy="${s/2}" r="${innerR}" fill="${c.inner}" stroke="${c.ring}" stroke-width="1.5" stroke-dasharray="${c.isDollarCoin ? '4,2' : 'none'}"/>
+                        <text x="${s/2}" y="${s/2 + 2}" font-family="Fredoka, sans-serif" font-weight="700" font-size="${s * 0.34}" fill="${c.text}" text-anchor="middle">${c.num}</text>
+                        <text x="${s/2}" y="${s/2 + s * 0.25}" font-family="Inter, sans-serif" font-weight="800" font-size="${s * 0.13}" fill="${c.text}" text-anchor="middle">${c.unit}</text>
+                    </svg>
+                </div>`;
+            }
+
+            // Singapore Portrait Notes: 2d ($2 Purple), 5d ($5 Green), 10d ($10 Red), 50d ($50 Blue), 100d ($100 Orange)
+            const noteConfigs = {
+                '2d':   { label: '$2',   words: 'TWO DOLLARS',         bg: '#f3e8ff', border: '#9333ea', band: '#d8b4fe', text: '#581c87' },
+                '5d':   { label: '$5',   words: 'FIVE DOLLARS',        bg: '#dcfce7', border: '#16a34a', band: '#86efac', text: '#14532d' },
+                '10d':  { label: '$10',  words: 'TEN DOLLARS',         bg: '#fee2e2', border: '#dc2626', band: '#fca5a5', text: '#7f1d1d' },
+                '50d':  { label: '$50',  words: 'FIFTY DOLLARS',       bg: '#dbeafe', border: '#2563eb', band: '#93c5fd', text: '#1e3a8a' },
+                '100d': { label: '$100', words: 'ONE HUNDRED DOLLARS', bg: '#ffedd5', border: '#ea580c', band: '#fdba74', text: '#7c2d12' }
+            };
+
+            const n = noteConfigs[denom] || noteConfigs['2d'];
+            return `
+            <div ${tapAttr} class="${baseClass}" title="${n.label} (${n.words})">
+                <svg width="118" height="62" viewBox="0 0 118 62">
+                    <rect x="2" y="2" width="114" height="58" rx="8" fill="${n.bg}" stroke="${n.border}" stroke-width="2.5"/>
+                    <rect x="7" y="7" width="104" height="48" rx="5" fill="none" stroke="${n.border}" stroke-width="1" stroke-dasharray="3,2"/>
+                    <rect x="74" y="7" width="32" height="48" rx="4" fill="${n.band}" opacity="0.65"/>
+                    <circle cx="90" cy="27" r="9" fill="${n.bg}" stroke="${n.border}" stroke-width="1.5"/>
+                    <path d="M79 48 Q90 38 101 48" fill="${n.bg}" stroke="${n.border}" stroke-width="1.5"/>
+                    <text x="14" y="27" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="${n.text}">${n.label}</text>
+                    <text x="14" y="40" font-family="Inter, sans-serif" font-weight="800" font-size="6.2" fill="${n.text}">${n.words}</text>
+                    <text x="14" y="50" font-family="Inter, sans-serif" font-weight="700" font-size="6.5" fill="${n.border}">SINGAPORE</text>
+                </svg>
+            </div>`;
+        }
+
+        /**
+         * ============================================================================
+         * 2B. WOODLAND CHARACTER GUIDES SVG GENERATORS (Male & Female Squirrels)
+         * ============================================================================
+         */
+        function renderMaleSquirrelSVG(mood = 'happy', size = 84) {
+            const eyeExpr = mood === 'celebrate'
+                ? `<path d="M35 45 Q40 39 45 45" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                   <path d="M55 45 Q60 39 65 45" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>`
+                : `<circle cx="40" cy="44" r="4.3" fill="#1e293b"/>
+                   <circle cx="41.4" cy="42.5" r="1.5" fill="#ffffff"/>
+                   <circle cx="60" cy="44" r="4.3" fill="#1e293b"/>
+                   <circle cx="61.4" cy="42.5" r="1.5" fill="#ffffff"/>`;
+
+            const mouthExpr = mood === 'thinking'
+                ? `<ellipse cx="50" cy="56" rx="3.2" ry="2.4" fill="#78350f"/>`
+                : `<path d="M44 53 Q50 60 56 53" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>`;
+
+            return `
+            <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="select-none overflow-visible">
+                <!-- Big Fluffy Curled Chestnut Squirrel Tail -->
+                <path d="M68 84 C96 84 98 34 76 32 C64 31 62 46 72 52 C64 56 62 72 68 84 Z" fill="#b45309" stroke="#78350f" stroke-width="2.2"/>
+                <path d="M76 38 C88 40 88 64 74 72" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- Explorer Shirt & Vest -->
+                <path d="M30 92 C30 73 70 73 70 92 Z" fill="#fef3c7" stroke="#78350f" stroke-width="2.2"/>
+                <path d="M31 92 L35 74 L46 76 L46 92 Z" fill="#854d0e" stroke="#451a03" stroke-width="1.8"/>
+                <path d="M69 92 L65 74 L54 76 L54 92 Z" fill="#854d0e" stroke="#451a03" stroke-width="1.8"/>
+
+                <!-- Golden Explorer Compass Necklace -->
+                <path d="M41 72 Q50 83 59 72" fill="none" stroke="#92400e" stroke-width="1.8"/>
+                <circle cx="50" cy="83" r="6.5" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+                <circle cx="50" cy="83" r="4" fill="#fef9c3"/>
+                <polygon points="50,79.5 51.5,83 50,86.5 48.5,83" fill="#dc2626"/>
+
+                <!-- Tufted Squirrel Ears -->
+                <ellipse cx="32" cy="23" rx="6.5" ry="11" transform="rotate(-12 32 23)" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                <path d="M29 13 L27 8 L33 12" fill="#b45309" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>
+                <ellipse cx="68" cy="23" rx="6.5" ry="11" transform="rotate(12 68 23)" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+                <path d="M71 13 L73 8 L67 12" fill="#b45309" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/>
+
+                <!-- Boy Squirrel Spiky Head Tuft -->
+                <path d="M44 24 L47 16 L51 22 L55 15 L57 24" fill="#d97706" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+
+                <!-- Chubby Squirrel Cheeks & Head -->
+                <ellipse cx="50" cy="46" rx="25" ry="22" fill="#d97706" stroke="#78350f" stroke-width="2.2"/>
+                <ellipse cx="50" cy="52" rx="19" ry="14" fill="#fef3c7"/>
+
+                <!-- Eyes, Nose & Smile -->
+                ${eyeExpr}
+                <ellipse cx="50" cy="49" rx="3.3" ry="2.3" fill="#451a03"/>
+                ${mouthExpr}
+
+                <!-- Explorer Pencil Held in Paw -->
+                <g transform="translate(17, 62) rotate(-28)">
+                    <rect x="0" y="0" width="6" height="22" rx="1.5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+                    <polygon points="0,0 6,0 3,-6" fill="#fed7aa" stroke="#854d0e" stroke-width="1.2"/>
+                    <polygon points="2,-4 4,-4 3,-6" fill="#1e293b"/>
+                </g>
+            </svg>`;
+        }
+
+        function renderFemaleSquirrelSVG(mood = 'happy', size = 84) {
+            const eyeExpr = mood === 'celebrate'
+                ? `<path d="M35 45 Q40 39 45 45" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+                   <path d="M55 45 Q60 39 65 45" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>`
+                : `<circle cx="40" cy="44" r="4.3" fill="#1e293b"/>
+                   <circle cx="41.4" cy="42.5" r="1.5" fill="#ffffff"/>
+                   <circle cx="60" cy="44" r="4.3" fill="#1e293b"/>
+                   <circle cx="61.4" cy="42.5" r="1.5" fill="#ffffff"/>`;
+
+            const mouthExpr = mood === 'thinking'
+                ? `<ellipse cx="50" cy="56" rx="3.2" ry="2.4" fill="#9a3412"/>`
+                : `<path d="M44 53 Q50 60 56 53" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>`;
+
+            return `
+            <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="select-none overflow-visible">
+                <!-- Big Fluffy Curled Squirrel Tail -->
+                <path d="M68 84 C96 84 98 34 76 32 C64 31 62 46 72 52 C64 56 62 72 68 84 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="2.2"/>
+                <path d="M76 38 C88 40 88 64 74 72" fill="none" stroke="#fdba74" stroke-width="2.5" stroke-linecap="round"/>
+
+                <!-- Pink Dress & Puffy Blouse -->
+                <path d="M31 92 C31 73 69 73 69 92 Z" fill="#f9a8d4" stroke="#9d174d" stroke-width="2.2"/>
+                <!-- Pink Neckerchief Scarf -->
+                <path d="M36 69 Q50 78 64 69 L60 76 L50 73 L40 76 Z" fill="#f472b6" stroke="#9d174d" stroke-width="1.8" stroke-linejoin="round"/>
+
+                <!-- Tufted Squirrel Ears -->
+                <ellipse cx="32" cy="23" rx="6.5" ry="11" transform="rotate(-12 32 23)" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+                <ellipse cx="68" cy="23" rx="6.5" ry="11" transform="rotate(12 68 23)" fill="#ea580c" stroke="#7c2d12" stroke-width="2"/>
+
+                <!-- Cute Pink Hair Bow -->
+                <polygon points="50,21 39,14 41,25" fill="#f472b6" stroke="#9d174d" stroke-width="1.6" stroke-linejoin="round"/>
+                <polygon points="50,21 61,14 59,25" fill="#f472b6" stroke="#9d174d" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="50" cy="21" r="3.5" fill="#db2777" stroke="#9d174d" stroke-width="1.5"/>
+
+                <!-- Chubby Squirrel Cheeks & Head -->
+                <ellipse cx="50" cy="46" rx="25" ry="22" fill="#f97316" stroke="#7c2d12" stroke-width="2.2"/>
+                <ellipse cx="50" cy="52" rx="19" ry="14" fill="#ffedd5"/>
+                <!-- Rosy Cheeks -->
+                <circle cx="33" cy="51" r="3.8" fill="#fb7185" opacity="0.55"/>
+                <circle cx="67" cy="51" r="3.8" fill="#fb7185" opacity="0.55"/>
+
+                <!-- Eyes, Nose & Smile -->
+                ${eyeExpr}
+                <ellipse cx="50" cy="49" rx="3.2" ry="2.2" fill="#7c2d12"/>
+                ${mouthExpr}
+
+                <!-- Mini Math Chalkboard Slate -->
+                <g transform="translate(18, 70) rotate(-8)">
+                    <rect x="0" y="0" width="28" height="20" rx="3.5" fill="#334155" stroke="#92400e" stroke-width="2.5"/>
+                    <text x="14" y="14" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#fef08a" text-anchor="middle">$ ¢</text>
+                </g>
+            </svg>`;
+        }
+
+        function getGuideProfile(guideKey) {
+            if (guideKey === 'hazel') {
+                return {
+                    key: 'hazel',
+                    name: 'Hazel the Squirrel',
+                    badgeClass: 'bg-pink-500 text-white',
+                    render: (mood, size) => renderFemaleSquirrelSVG(mood, size)
+                };
+            }
+            return {
+                key: 'felix',
+                name: 'Felix the Squirrel',
+                badgeClass: 'bg-amber-600 text-white',
+                render: (mood, size) => renderMaleSquirrelSVG(mood, size)
+            };
+        }
+
+        function triggerHomeCharacterGreeting(who) {
+            playSound('tap');
+            const speechEl = document.getElementById('home-guide-speech');
+            if (!speechEl) return;
+            if (who === 'felix') {
+                speechEl.innerHTML = `"I'm <span class="text-amber-700 font-bold">Felix</span>! Grab my compass and pencil—I'll lead you through <span class="font-bold">Recognising</span>, <span class="font-bold">Exchanging</span>, and <span class="font-bold">Word Problems</span>!"`;
+            } else {
+                speechEl.innerHTML = `"Hi! I'm <span class="text-pink-600 font-bold">Hazel</span>! Bring your chalkboard—I'll help you <span class="font-bold">Count</span>, <span class="font-bold">Compare</span>, and solve <span class="font-bold">Money Stories</span>!"`;
+            }
+        }
+
+        function updateGuidePrompt(mood, message) {
+            const lvl = gameState.currentLevelId;
+            const q = gameState.questions[gameState.currentQuestionIdx];
+            const meta = LEVELS_META.find(l => l.id === lvl);
+            const guideKey = (q && q.guide) ? q.guide : (meta ? meta.guide : 'felix');
+            const profile = getGuideProfile(guideKey);
+
+            const avatarEl = document.getElementById('active-guide-avatar');
+            const nameEl = document.getElementById('active-guide-name');
+            const promptEl = document.getElementById('active-guide-prompt');
+
+            if (avatarEl) avatarEl.innerHTML = profile.render(mood, 72);
+            if (nameEl) {
+                nameEl.textContent = profile.name;
+                nameEl.className = `mt-0.5 px-2.5 py-0.5 rounded-full font-kid font-bold text-[11px] shadow-sm ${profile.badgeClass}`;
+            }
+            if (promptEl && message) {
+                promptEl.textContent = message;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. CURRICULUM DATA FOR ALL 5 LEVELS (100% Fresh Names, Items & Values)
+         * ============================================================================
+         */
+        const LEVELS_META = [
+            {
+                id: 1,
+                shortName: "Level 1",
+                title: "Recognise Money",
+                subtitle: "Coins (¢) & Notes ($)",
+                instruction: "Look at the coin or note and write its value.",
+                color: "from-sky-400 to-blue-500",
+                border: "border-sky-300",
+                badgeBg: "bg-sky-500",
+                icon: "🔍",
+                guide: "felix",
+                guideLabel: "🐿️ Guide: Felix"
+            },
+            {
+                id: 2,
+                shortName: "Level 2",
+                title: "Count Money",
+                subtitle: "Count groups of coins or notes",
+                instruction: "Count and write the total amount of money (include $ or ¢).",
+                color: "from-emerald-400 to-teal-500",
+                border: "border-emerald-300",
+                badgeBg: "bg-emerald-500",
+                icon: "🧮",
+                guide: "hazel",
+                guideLabel: "🐿️ Guide: Hazel"
+            },
+            {
+                id: 3,
+                shortName: "Level 3",
+                title: "Exchanging Money",
+                subtitle: "Make equal values",
+                instruction: "How many smaller coins or notes make the same amount?",
+                color: "from-amber-400 to-orange-500",
+                border: "border-amber-300",
+                badgeBg: "bg-amber-500",
+                icon: "🔄",
+                guide: "felix",
+                guideLabel: "🐿️ Guide: Felix"
+            },
+            {
+                id: 4,
+                shortName: "Level 4",
+                title: "Comparing Money",
+                subtitle: "More money or less money",
+                instruction: "Count both sets, compare their amounts, and complete the sentences.",
+                color: "from-purple-400 to-indigo-500",
+                border: "border-purple-300",
+                badgeBg: "bg-purple-500",
+                icon: "⚖️",
+                guide: "hazel",
+                guideLabel: "🐿️ Guide: Hazel"
+            },
+            {
+                id: 5,
+                shortName: "Level 5",
+                title: "Word Problems",
+                subtitle: "Add & subtract money stories",
+                instruction: "Read the story, build the number sentence, and write the final answer.",
+                color: "from-rose-400 to-pink-500",
+                border: "border-rose-300",
+                badgeBg: "bg-rose-500",
+                icon: "📖",
+                guide: "felix",
+                guideLabel: "🐿️ Felix & Hazel"
+            },
+            {
+                id: 6,
+                shortName: "Level 6",
+                title: "Woodland Finale Trail",
+                subtitle: "Use all 5 skills to reach the Treehouse!",
+                instruction: "Help Felix & Hazel solve all 5 trail stops to unlock the Golden Acorn Treehouse!",
+                color: "from-amber-500 to-yellow-500",
+                border: "border-amber-400",
+                badgeBg: "bg-gradient-to-r from-amber-500 to-orange-500",
+                icon: "🏰",
+                guide: "felix",
+                guideLabel: "🏆 Grand Finale Quest"
+            }
+        ];
+
+        const FINALE_STOPS = [
+            { icon: "🌉", name: "Bridge Gate" },
+            { icon: "🧺", name: "Berry Stand" },
+            { icon: "🪙", name: "Ferry Toll" },
+            { icon: "⚖️", name: "Acorn Scales" },
+            { icon: "🏰", name: "Treehouse" }
+        ];
+
+        function buildLevelQuestions(levelId) {
+            if (levelId === 1) {
+                return [
+                    { denom: '10c',  prefix: '',  suffix: '¢', ans: '10',  guide: 'felix', prompt: 'Look closely at this silver coin! How many cents is it worth?', hint: 'Read the big number printed in the center of the silver coin.' },
+                    { denom: '5d',   prefix: '$', suffix: '',  ans: '5',   guide: 'felix', prompt: 'Spot the green Singapore note! How many dollars does it show?', hint: 'Check the number in the top-left corner of the green note.' },
+                    { denom: '50c',  prefix: '',  suffix: '¢', ans: '50',  guide: 'felix', prompt: 'Here is our largest cent coin! Write its value in cents.', hint: 'Look at the two-digit number on this large silver coin.' },
+                    { denom: '100d', prefix: '$', suffix: '',  ans: '100', guide: 'felix', prompt: 'Whoa, an orange Singapore note! How many dollars is it worth?', hint: 'Read the three-digit number printed on the orange note.' },
+                    { denom: '20c',  prefix: '',  suffix: '¢', ans: '20',  guide: 'felix', prompt: 'Last coin on this path! Write how many cents this coin shows.', hint: 'Look at the number printed on the silver coin.' }
+                ];
+            }
+
+            if (levelId === 2) {
+                return [
+                    { items: ['20c', '10c', '10c'], ans: '40¢', guide: 'hazel', prompt: 'Tap each silver coin to tick it off as you add them up! Remember ¢ at the back.', hint: 'Start with 20¢, then count on in tens: 20¢, 30¢, 40¢. Write 40¢!' },
+                    { items: ['50c', '20c', '5c'], ans: '75¢', guide: 'hazel', prompt: 'Count from the largest coin to the smallest coin, then write your answer with ¢ at the back.', hint: '50¢ + 20¢ = 70¢. Then add 5¢ more to get 75¢!' },
+                    { items: ['20c', '20c', '10c', '5c'], ans: '55¢', guide: 'hazel', prompt: 'Add these four coins together carefully! Put ¢ at the back of your number.', hint: '20¢ + 20¢ = 40¢. Add 10¢ to get 50¢, then add 5¢ to get 55¢!' },
+                    { items: ['10d', '5d', '2d', '1d'], ans: '$18', guide: 'hazel', prompt: 'Count the dollar notes and the $1 coin! Remember to put $ in front.', hint: '$10 + $5 = $15. Add $2 to get $17, then add the $1 coin to get $18!' },
+                    { items: ['50d', '10d', '2d', '2d'], ans: '$64', guide: 'hazel', prompt: 'Start from the $50 blue note and count on! Put $ in front of your answer.', hint: '$50 + $10 = $60. Add $2 and $2 more ($4) to make $64!' }
+                ];
+            }
+
+            if (levelId === 3) {
+                return [
+                    { leftDenom: '10c', leftLabel: '10¢', rightDenom: '5c', rightLabel: '5¢', ans: '2', guide: 'felix', prompt: 'How many 5¢ coins have the same value as one 10¢ coin?', hint: 'Count in fives: 5¢, 10¢. That takes 2 coins!' },
+                    { leftDenom: '1d', leftLabel: '$1', rightDenom: '20c', rightLabel: '20¢', ans: '5', guide: 'felix', prompt: '$1 is equal to 100¢. How many 20¢ coins make $1?', hint: 'Count in twenties up to 100¢: 20¢, 40¢, 60¢, 80¢, 100¢ (5 coins).' },
+                    { leftDenom: '1d', leftLabel: '$1', rightDenom: '10c', rightLabel: '10¢', ans: '10', guide: 'felix', prompt: 'Let us trade a $1 coin for 10¢ coins! How many 10¢ coins do we get?', hint: '$1 = 100¢. Count in tens up to 100¢—you need 10 coins!' },
+                    { leftDenom: '10d', leftLabel: '$10', rightDenom: '5d', rightLabel: '$5', ans: '2', guide: 'felix', prompt: 'How many $5 green notes can we exchange for one $10 red note?', hint: '$5 + $5 = $10, so 2 notes of $5 equal $10!' },
+                    { leftDenom: '50d', leftLabel: '$50', rightDenom: '5d', rightLabel: '$5', ans: '10', guide: 'felix', prompt: 'Big exchange challenge! How many $5 notes make $50?', hint: 'Count in fives up to 50: 5, 10, 15, 20, 25, 30, 35, 40, 45, 50—that is 10 notes!' }
+                ];
+            }
+
+            if (levelId === 4) {
+                return [
+                    {
+                        set1Name: 'M', set1Items: ['50c', '20c', '5c'], set1Ans: '75¢',
+                        set2Name: 'N', set2Items: ['50c', '10c', '10c', '10c'], set2Ans: '80¢',
+                        greaterAns: '80¢', smallerAns: '75¢',
+                        compareWord: 'more', firstSetAns: 'N', secondSetAns: 'M',
+                        guide: 'hazel',
+                        prompt: 'Count Set M and Set N first, then compare which set has MORE money!',
+                        hint: 'Set M = 75¢ and Set N = 80¢. 80¢ is greater than 75¢, so Set N has more money than Set M.'
+                    },
+                    {
+                        set1Name: 'P', set1Items: ['20c', '20c', '10c', '5c'], set1Ans: '55¢',
+                        set2Name: 'Q', set2Items: ['50c', '20c'], set2Ans: '70¢',
+                        greaterAns: '70¢', smallerAns: '55¢',
+                        compareWord: 'less', firstSetAns: 'P', secondSetAns: 'Q',
+                        guide: 'hazel',
+                        prompt: 'Watch closely! This question asks which set has LESS money.',
+                        hint: 'Set P = 55¢ and Set Q = 70¢. 70¢ is greater than 55¢, so Set P has less money than Set Q.'
+                    },
+                    {
+                        set1Name: 'R', set1Items: ['10d', '5d', '2d', '2d'], set1Ans: '$19',
+                        set2Name: 'S', set2Items: ['10d', '10d', '1d'], set2Ans: '$21',
+                        greaterAns: '$21', smallerAns: '$19',
+                        compareWord: 'more', firstSetAns: 'S', secondSetAns: 'R',
+                        guide: 'hazel',
+                        prompt: 'Count the dollar notes and coins in Set R and Set S! Put $ in front.',
+                        hint: 'Set R = $19 and Set S = $21. $21 is greater than $19, so Set S has more money than Set R.'
+                    },
+                    {
+                        set1Name: 'T', set1Items: ['50d', '5d', '2d'], set1Ans: '$57',
+                        set2Name: 'U', set2Items: ['50d', '10d', '1d'], set2Ans: '$61',
+                        greaterAns: '$61', smallerAns: '$57',
+                        compareWord: 'less', firstSetAns: 'T', secondSetAns: 'U',
+                        guide: 'hazel',
+                        prompt: 'Compare Set T and Set U! Find which set has LESS money.',
+                        hint: 'Set T = $57 and Set U = $61. $61 is greater than $57, so Set T has less money than Set U.'
+                    },
+                    {
+                        set1Name: 'W', set1Items: ['1d', '50c', '20c'], set1Ans: '170¢',
+                        set2Name: 'Z', set2Items: ['1d', '50c', '10c', '5c'], set2Ans: '165¢',
+                        greaterAns: '170¢', smallerAns: '165¢',
+                        compareWord: 'more', firstSetAns: 'W', secondSetAns: 'Z',
+                        guide: 'hazel',
+                        prompt: 'Remember $1 = 100¢! Write both totals in cents with ¢ at the back.',
+                        hint: 'Set W = 100¢ + 50¢ + 20¢ = 170¢. Set Z = 100¢ + 50¢ + 10¢ + 5¢ = 165¢. Set W has more money!'
+                    }
+                ];
+            }
+
+            if (levelId === 5) {
+                return [
+                    {
+                        storyLines: [
+                            "Amir buys a school backpack for $24.",
+                            "He has $15 left in his wallet.",
+                            "How much money did Amir have at first?"
+                        ],
+                        illustration: 'backpack',
+                        eqNum1: '24', eqOp: '+', eqNum2: '15', eqRes: '39',
+                        altEqNum1: '15', altEqNum2: '24',
+                        sentenceBefore: "Amir had",
+                        finalAns: '$39',
+                        sentenceAfter: "at first.",
+                        guide: 'felix',
+                        prompt: "Add the $24 Amir spent and the $15 he has left to find how much he had at first!",
+                        hint: 'Add the cost ($24) and the money left ($15): 24 + 15 = 39. Write $39 with $ in front!'
+                    },
+                    {
+                        storyLines: [
+                            "A bowl of canteen noodles costs $3.",
+                            "A cup of iced Milo costs $2.",
+                            "How much do both items cost altogether?"
+                        ],
+                        illustration: 'noodles',
+                        eqNum1: '3', eqOp: '+', eqNum2: '2', eqRes: '5',
+                        altEqNum1: '2', altEqNum2: '3',
+                        sentenceBefore: "Both items cost",
+                        finalAns: '$5',
+                        sentenceAfter: "altogether.",
+                        guide: 'hazel',
+                        prompt: "Find the total cost of the canteen noodles and iced Milo!",
+                        hint: 'Add $3 and $2 together: 3 + 2 = 5. Write $5 in the final answer box!'
+                    },
+                    {
+                        storyLines: [
+                            "A pencil case costs $14.",
+                            "A water bottle costs $5 less than the pencil case.",
+                            "How much does the water bottle cost?"
+                        ],
+                        illustration: 'stationery',
+                        eqNum1: '14', eqOp: '-', eqNum2: '5', eqRes: '9',
+                        sentenceBefore: "The water bottle costs",
+                        finalAns: '$9',
+                        sentenceAfter: ".",
+                        guide: 'felix',
+                        prompt: "The water bottle costs $5 LESS! Should we add or subtract?",
+                        hint: 'Subtract $5 from $14: 14 - 5 = 9. The water bottle costs $9!'
+                    },
+                    {
+                        storyLines: [
+                            "Mei Lin wants to buy a toy train that costs $45.",
+                            "She has saved $32 so far.",
+                            "How much more money does Mei Lin need?"
+                        ],
+                        illustration: 'train',
+                        eqNum1: '45', eqOp: '-', eqNum2: '32', eqRes: '13',
+                        sentenceBefore: "Mei Lin needs",
+                        finalAns: '$13',
+                        sentenceAfter: "more.",
+                        guide: 'hazel',
+                        prompt: "Find the difference between $45 and $32 to see how much more Mei Lin needs!",
+                        hint: 'Subtract $32 from $45: 45 - 32 = 13. Write $13 with $ in front!'
+                    },
+                    {
+                        storyLines: [
+                            "Hana had 85¢ in her coin purse.",
+                            "After buying a cute star eraser, she had 30¢ left.",
+                            "How much did the star eraser cost?"
+                        ],
+                        illustration: 'eraser',
+                        eqNum1: '85', eqOp: '-', eqNum2: '30', eqRes: '55',
+                        sentenceBefore: "The star eraser cost",
+                        finalAns: '55¢',
+                        sentenceAfter: ".",
+                        guide: 'felix',
+                        prompt: "Final trail mission! Subtract the 30¢ Hana had left from 85¢ to find the cost of the eraser.",
+                        hint: 'Subtract the money left (30¢) from what Hana started with (85¢): 85 - 30 = 55. Write 55¢ with ¢ at the back!'
+                    }
+                ];
+            }
+
+            if (levelId === 6) {
+                return [
+                    // Stop 1: Level 1 Skill (Recognise Money)
+                    {
+                        skillType: 1,
+                        stopTitle: "Stop 1: The Whispering Bridge Gate",
+                        storyCaption: "To cross the Whispering Bridge toward the Golden Acorn Treehouse, Felix spots a special badge on the gate!",
+                        denom: '50c', prefix: '', suffix: '¢', ans: '50',
+                        guide: 'felix',
+                        prompt: "Stop 1 uses our Level 1 skill! Recognise this silver coin on the bridge gate and write its value.",
+                        hint: 'Look at the silver coin on the bridge gate—the big number printed on it is 50!'
+                    },
+                    // Stop 2: Level 2 Skill (Count Money)
+                    {
+                        skillType: 2,
+                        stopTitle: "Stop 2: Brambleberry Snack Stand",
+                        storyCaption: "Hazel opens her woodland pouch to buy trail berries for the climb up the giant oak!",
+                        items: ['5d', '2d', '2d', '1d', '1d'],
+                        ans: '$11',
+                        guide: 'hazel',
+                        prompt: "Stop 2 uses our Level 2 skill! Count the dollar notes and $1 coins in my pouch. Put $ in front!",
+                        hint: 'Count the notes first: $5 + $2 + $2 = $9. Then count the two $1 coins: $10, $11! Write $11 with $ in front.'
+                    },
+                    // Stop 3: Level 3 Skill (Exchanging Money)
+                    {
+                        skillType: 3,
+                        stopTitle: "Stop 3: River Pebble Ferry Toll",
+                        storyCaption: "The Turtle Ferryman only accepts 20¢ coins! Felix needs to exchange a $1 coin for 20¢ coins.",
+                        leftDenom: '1d', leftLabel: '$1',
+                        rightDenom: '20c', rightLabel: '20¢',
+                        ans: '5',
+                        guide: 'felix',
+                        prompt: "Stop 3 uses our Level 3 skill! How many 20¢ coins equal my $1 coin so we can ride the ferry?",
+                        hint: '$1 is equal to 100¢. Count in twenties: 20¢, 40¢, 60¢, 80¢, 100¢—that is 5 coins!'
+                    },
+                    // Stop 4: Level 4 Skill (Comparing Money)
+                    {
+                        skillType: 4,
+                        stopTitle: "Stop 4: Twin Acorn Balance Scales",
+                        storyCaption: "Two magic chests block the treehouse ladder! Pick the chest with MORE money to lower the rope.",
+                        set1Name: 'A', set1Items: ['50c', '20c', '10c', '5c'], set1Ans: '85¢',
+                        set2Name: 'B', set2Items: ['50c', '20c', '20c'],        set2Ans: '90¢',
+                        greaterAns: '90¢',
+                        smallerAns: '85¢',
+                        compareWord: 'more',
+                        firstSetAns: 'B', secondSetAns: 'A',
+                        guide: 'hazel',
+                        prompt: "Stop 4 uses our Level 4 skill! Count Chest A and Chest B, then find which set has MORE money.",
+                        hint: 'Chest A has 85¢ and Chest B has 90¢. 90¢ is greater than 85¢, so Set B has more money than Set A!'
+                    },
+                    // Stop 5: Level 5 Skill (Word Problem at the Destination Goal!)
+                    {
+                        skillType: 5,
+                        stopTitle: "Stop 5: Golden Acorn Treehouse Door!",
+                        storyCaption: "We reached the Golden Acorn Treehouse! Solve the final key puzzle to unlock our destination prize!",
+                        storyLines: [
+                            "Felix and Hazel have $35 in their adventure bag.",
+                            "The Golden Acorn Treehouse key costs $21.",
+                            "How much money will they have left after buying the key?"
+                        ],
+                        illustration: 'treehouse',
+                        eqNum1: '35', eqOp: '-', eqNum2: '21', eqRes: '14',
+                        sentenceBefore: "They will have",
+                        finalAns: '$14',
+                        sentenceAfter: "left.",
+                        guide: 'felix',
+                        prompt: "Final Stop—our Level 5 skill! Subtract the $21 key cost from $35 to unlock the Golden Acorn Treehouse!",
+                        hint: 'Subtract the key cost ($21) from $35: 35 - 21 = 14. Write $14 with $ in front to unlock the Treehouse!'
+                    }
+                ];
+            }
+            return [];
+        }
+
+        function renderStoryIllustration(type) {
+            if (type === 'backpack') {
+                return `
+                <svg width="165" height="100" viewBox="0 0 185 110" class="mx-auto">
+                    <rect x="30" y="24" width="66" height="72" rx="18" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+                    <path d="M48 24 C48 10 78 10 78 24" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="42" y="54" width="42" height="30" rx="8" fill="#93c5fd" stroke="#2563eb" stroke-width="2"/>
+                    <polygon points="104,48 154,36 160,60 110,72" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="133" y="58" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#713f12" text-anchor="middle">$24</text>
+                </svg>`;
+            }
+            if (type === 'noodles') {
+                return `
+                <svg width="175" height="100" viewBox="0 0 195 110" class="mx-auto">
+                    <path d="M22 52 Q54 92 86 52 Z" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                    <path d="M32 48 Q44 34 54 48 Q64 34 76 48" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                    <text x="54" y="96" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#92400e" text-anchor="middle">$3</text>
+                    <rect x="118" y="34" width="42" height="46" rx="6" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+                    <line x1="146" y1="16" x2="138" y2="34" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+                    <text x="139" y="96" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#7c2d12" text-anchor="middle">$2</text>
+                </svg>`;
+            }
+            if (type === 'stationery') {
+                return `
+                <svg width="175" height="100" viewBox="0 0 195 110" class="mx-auto">
+                    <rect x="18" y="42" width="76" height="32" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+                    <line x1="18" y1="54" x2="94" y2="54" stroke="#4f46e5" stroke-width="2" stroke-dasharray="4,3"/>
+                    <text x="56" y="92" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#3730a3" text-anchor="middle">$14</text>
+                    <rect x="124" y="32" width="34" height="46" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="3"/>
+                    <rect x="132" y="22" width="18" height="10" rx="3" fill="#0f766e"/>
+                    <text x="141" y="92" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" fill="#115e59" text-anchor="middle">?</text>
+                </svg>`;
+            }
+            if (type === 'train') {
+                return `
+                <svg width="175" height="100" viewBox="0 0 195 110" class="mx-auto">
+                    <rect x="24" y="38" width="78" height="38" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+                    <rect x="64" y="22" width="32" height="20" rx="4" fill="#fecaca" stroke="#dc2626" stroke-width="2.5"/>
+                    <circle cx="42" cy="80" r="9" fill="#334155"/>
+                    <circle cx="84" cy="80" r="9" fill="#334155"/>
+                    <polygon points="110,48 160,36 166,60 116,72" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="139" y="58" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#713f12" text-anchor="middle">$45</text>
+                </svg>`;
+            }
+            if (type === 'eraser') {
+                return `
+                <svg width="165" height="100" viewBox="0 0 185 110" class="mx-auto">
+                    <rect x="26" y="34" width="76" height="42" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+                    <rect x="52" y="34" width="50" height="42" rx="6" fill="#fecdd3" stroke="#e11d48" stroke-width="2.5"/>
+                    <text x="77" y="59" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#9f1239" text-anchor="middle">ERASER</text>
+                    <polygon points="106,46 154,36 160,58 112,68" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+                    <text x="134" y="57" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#0f172a" text-anchor="middle">?</text>
+                </svg>`;
+            }
+            if (type === 'treehouse') {
+                return `
+                <svg width="190" height="105" viewBox="0 0 210 115" class="mx-auto">
+                    <!-- Tree Trunk & Canopy -->
+                    <rect x="82" y="62" width="46" height="46" fill="#92400e" stroke="#451a03" stroke-width="2.5"/>
+                    <ellipse cx="105" cy="34" rx="76" ry="28" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>
+                    <!-- Wooden Treehouse Cabin -->
+                    <rect x="68" y="34" width="74" height="36" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                    <polygon points="62,36 105,12 148,36" fill="#f59e0b" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="97" y="48" width="16" height="22" rx="3" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                    <circle cx="105" cy="27" r="6" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
+                    <!-- Price Tag -->
+                    <polygon points="146,48 194,38 200,60 152,70" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="174" y="59" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#713f12" text-anchor="middle">$21</text>
+                </svg>`;
+            }
+            return '';
+        }
+
+        /**
+         * ============================================================================
+         * 4. GAME STATE & NAVIGATION
+         * ============================================================================
+         */
+        const POINTS_PER_QUESTION = 10;
+        const TOTAL_QUESTIONS = 30;
+        const MAX_POINTS = TOTAL_QUESTIONS * POINTS_PER_QUESTION;
+
+        const gameState = {
+            className: initialClassCfg.className,
+            classLockedByUrl: initialClassCfg.lockedByUrl,
+            studentSN: null,
+            isLoggedIn: false,
+            currentLevelId: 1,
+            currentQuestionIdx: 0,
+            questions: [],
+            slotValues: {},
+            moneyParts: {},
+            slotTypes: {},
+            slotOrder: [],
+            activeSlotId: null,
+            questionSolved: false,
+            starsByLevel: {
+                1: [false, false, false, false, false],
+                2: [false, false, false, false, false],
+                3: [false, false, false, false, false],
+                4: [false, false, false, false, false],
+                5: [false, false, false, false, false],
+                6: [false, false, false, false, false]
+            }
+        };
+
+        function updateClassLabelsUI() {
+            const cls = gameState.className || '1D';
+            const loginBadge = document.getElementById('login-class-badge');
+            const loginSub = document.getElementById('login-class-subtitle');
+            const rosterTitle = document.getElementById('roster-modal-title');
+            const dashBadge = document.getElementById('dashboard-class-badge');
+            const selectorGroup = document.getElementById('class-selector-group');
+            const selectorEl = document.getElementById('login-class-select');
+
+            if (loginBadge) loginBadge.textContent = `🇸🇬 CLASS ${cls} • PRIMARY 1 MONEY ADVENTURE`;
+            if (loginSub) loginSub.textContent = `Class ${cls}`;
+            if (rosterTitle) rosterTitle.textContent = `📋 Class ${cls} S/N (1–40)`;
+            if (dashBadge) dashBadge.textContent = `CLASS ${cls} LIVE LEADERBOARD`;
+
+            if (selectorGroup) {
+                if (gameState.classLockedByUrl) {
+                    selectorGroup.classList.add('hidden');
+                } else {
+                    selectorGroup.classList.remove('hidden');
+                    if (selectorEl) {
+                        const hasOption = Array.from(selectorEl.options).some(o => o.value === cls);
+                        if (!hasOption) {
+                            const opt = document.createElement('option');
+                            opt.value = cls;
+                            opt.textContent = `Class ${cls}`;
+                            selectorEl.appendChild(opt);
+                        }
+                        selectorEl.value = cls;
+                    }
+                }
+            }
+            previewPupilBySN();
+        }
+
+        function handleClassSelectionChange() {
+            const selectorEl = document.getElementById('login-class-select');
+            if (!selectorEl) return;
+            gameState.className = selectorEl.value.trim().toUpperCase();
+            updateClassLabelsUI();
+            if (typeof window.switchActiveClassStorage === 'function') {
+                window.switchActiveClassStorage();
+            }
+        }
+
+        function getTotalStars() {
+            let count = 0;
+            Object.values(gameState.starsByLevel).forEach(arr => {
+                arr.forEach(star => {
+                    if (star) count++;
+                });
+            });
+            return count;
+        }
+
+        function getTotalPoints() {
+            return getTotalStars() * POINTS_PER_QUESTION;
+        }
+
+        function getCompletedLevelsCount() {
+            let completed = 0;
+            Object.values(gameState.starsByLevel).forEach(arr => {
+                if (arr.every(Boolean)) completed++;
+            });
+            return completed;
+        }
+
+        function getCompletedLevelNumbers() {
+            const done = [];
+            for (let lvl = 1; lvl <= 6; lvl++) {
+                if (Array.isArray(gameState.starsByLevel[lvl]) && gameState.starsByLevel[lvl].every(Boolean)) {
+                    done.push(lvl);
+                }
+            }
+            return done;
+        }
+
+        function getCompletedLevelsText() {
+            const done = getCompletedLevelNumbers();
+            return done.length > 0 ? done.map(n => `L${n}`).join(', ') : 'None yet';
+        }
+
+        function updateHeaderUI() {
+            const pts = getTotalPoints();
+            const completedText = getCompletedLevelsText();
+            document.getElementById('total-stars-display').textContent = `${pts} pts (${completedText})`;
+
+            const badge = document.getElementById('student-badge');
+            const badgeText = document.getElementById('student-badge-text');
+            const levelsBtn = document.getElementById('nav-levels-btn');
+            if (gameState.isLoggedIn) {
+                badge.classList.remove('hidden');
+                badge.classList.add('inline-flex');
+                badgeText.textContent = `${gameState.className} • S/N ${gameState.studentSN}`;
+                levelsBtn.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                levelsBtn.classList.add('hidden');
+            }
+
+            const topNav = document.getElementById('top-level-nav');
+            if (topNav) {
+                if (!gameState.isLoggedIn) {
+                    topNav.innerHTML = '';
+                } else {
+                    topNav.innerHTML = LEVELS_META.map(lvl => {
+                        const isActive = !document.getElementById('game-view').classList.contains('hidden') && gameState.currentLevelId === lvl.id;
+                        const starsCount = gameState.starsByLevel[lvl.id].filter(Boolean).length;
+                        return `
+                        <button onclick="startLevel(${lvl.id})"
+                            class="px-2.5 py-1 rounded-xl font-kid font-semibold text-xs transition-all flex items-center gap-1 ${isActive ? 'bg-sky-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white'}">
+                            <span>${lvl.id === 6 ? '🏰' : 'L' + lvl.id}</span>
+                            <span class="text-[11px] opacity-80">${starsCount}/5</span>
+                        </button>`;
+                    }).join('');
+                }
+            }
+        }
+
+        function toggleRosterModal(show) {
+            playSound('tap');
+            const modal = document.getElementById('roster-modal');
+            if (!modal) return;
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function selectRosterSN(sn) {
+            const snInput = document.getElementById('login-student-sn');
+            if (snInput) {
+                snInput.value = sn;
+                previewPupilBySN();
+            }
+            toggleRosterModal(false);
+        }
+
+        function renderLoginScreen() {
+            const felixLogin = document.getElementById('login-felix-avatar');
+            const hazelLogin = document.getElementById('login-hazel-avatar');
+            if (felixLogin) felixLogin.innerHTML = renderMaleSquirrelSVG('happy', 84);
+            if (hazelLogin) hazelLogin.innerHTML = renderFemaleSquirrelSVG('happy', 84);
+
+            updateClassLabelsUI();
+
+            const rosterContainer = document.getElementById('roster-list-container');
+            if (rosterContainer) {
+                rosterContainer.innerHTML = ALLOWED_SNS.map(sn => `
+                    <button type="button" onclick="selectRosterSN(${sn})"
+                        class="btn-3d py-2.5 px-2 text-center bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-xl font-kid font-bold text-xs sm:text-sm text-sky-800 transition-colors">
+                        S/N ${sn}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function syncCurrentStudentFromRecords() {
+            if (!gameState.isLoggedIn || !gameState.studentSN) return;
+            if (typeof window.getLeaderboardRecords !== 'function') return;
+
+            const existing = window.getLeaderboardRecords().find(r => Number(r.sn) === Number(gameState.studentSN));
+            if (!existing) return;
+
+            let updated = false;
+            if (existing.starsByLevel) {
+                try {
+                    const parsedStars = typeof existing.starsByLevel === 'string'
+                        ? JSON.parse(existing.starsByLevel)
+                        : existing.starsByLevel;
+                    for (let lvl = 1; lvl <= 6; lvl++) {
+                        if (Array.isArray(parsedStars[lvl])) {
+                            for (let q = 0; q < 5; q++) {
+                                if (parsedStars[lvl][q] && !gameState.starsByLevel[lvl][q]) {
+                                    gameState.starsByLevel[lvl][q] = true;
+                                    updated = true;
+                                }
+                            }
+                        }
+                    }
+                } catch (e) {
+                    // Fallback to score count if starsByLevel is unavailable
+                }
+            } else if ((Number(existing.score) || 0) > getTotalPoints()) {
+                const savedStars = Math.min(30, Math.floor(Number(existing.score) / POINTS_PER_QUESTION));
+                let remaining = savedStars;
+                for (let lvl = 1; lvl <= 6; lvl++) {
+                    for (let q = 0; q < 5; q++) {
+                        if (remaining > 0) {
+                            gameState.starsByLevel[lvl][q] = true;
+                            remaining--;
+                            updated = true;
+                        }
+                    }
+                }
+            }
+
+            if (updated) {
+                updateHeaderUI();
+                if (!document.getElementById('home-view').classList.contains('hidden')) {
+                    renderHomeScreen();
+                }
+            }
+        }
+
+        function previewPupilBySN() {
+            const snInput = document.getElementById('login-student-sn');
+            const previewBox = document.getElementById('sn-preview-box');
+            const previewLabel = document.getElementById('sn-preview-label');
+            const previewTag = document.getElementById('sn-preview-tag');
+            const errorBox = document.getElementById('login-error-box');
+            if (!snInput || !previewBox) return;
+
+            const sn = parseInt((snInput.value || '').trim(), 10);
+            if (isValidSN(sn)) {
+                errorBox.classList.add('hidden');
+                previewBox.classList.remove('hidden');
+                if (previewLabel) previewLabel.textContent = `✅ Valid Class ${gameState.className} Serial Number`;
+                previewTag.textContent = `S/N ${sn}`;
+            } else {
+                previewBox.classList.add('hidden');
+            }
+        }
+
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const snInput = document.getElementById('login-student-sn');
+            const errorBox = document.getElementById('login-error-box');
+
+            if (!gameState.classLockedByUrl) {
+                const selectorEl = document.getElementById('login-class-select');
+                if (selectorEl && selectorEl.value) {
+                    gameState.className = selectorEl.value.trim().toUpperCase();
+                }
+            }
+
+            const sn = parseInt((snInput.value || '').trim(), 10);
+
+            if (!isValidSN(sn)) {
+                playSound('wrong');
+                errorBox.textContent = 'Invalid S/N! Please enter a class Serial Number from 1 to 40.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            gameState.studentSN = sn;
+            gameState.isLoggedIn = true;
+
+            // Reset local board state before merging any multi-device progress for this S/N
+            gameState.starsByLevel = {
+                1: [false, false, false, false, false],
+                2: [false, false, false, false, false],
+                3: [false, false, false, false, false],
+                4: [false, false, false, false, false],
+                5: [false, false, false, false, false],
+                6: [false, false, false, false, false]
+            };
+
+            syncCurrentStudentFromRecords();
+
+            if (typeof window.saveProgressToCloud === 'function') {
+                window.saveProgressToCloud();
+            }
+
+            showHome();
+        }
+
+        function renderHomeScreen() {
+            const felixHome = document.getElementById('home-felix-avatar');
+            const hazelHome = document.getElementById('home-hazel-avatar');
+            if (felixHome) felixHome.innerHTML = renderMaleSquirrelSVG('happy', 88);
+            if (hazelHome) hazelHome.innerHTML = renderFemaleSquirrelSVG('happy', 88);
+
+            const grid = document.getElementById('level-cards-grid');
+            if (!grid) return;
+            grid.innerHTML = LEVELS_META.map(lvl => {
+                const starsEarned = gameState.starsByLevel[lvl.id].filter(Boolean).length;
+                const levelPoints = starsEarned * POINTS_PER_QUESTION;
+                const isLevelDone = starsEarned === 5;
+                const starsVisual = Array.from({ length: 5 }, (_, i) =>
+                    `<span class="${i < starsEarned ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`
+                ).join('');
+
+                return `
+                <button onclick="startLevel(${lvl.id})"
+                    class="btn-3d text-left bg-white rounded-3xl p-5 border-3 ${lvl.border} shadow-md hover:shadow-xl transition-all flex flex-col justify-between gap-4 group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-3 py-1 rounded-xl ${lvl.badgeBg} text-white font-kid font-bold text-xs shadow-sm">
+                                    ${lvl.shortName}
+                                </span>
+                                ${isLevelDone ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-kid font-bold text-[11px]">Completed ✓</span>' : ''}
+                            </div>
+                            <span class="text-2xl group-hover:scale-110 transition-transform">${lvl.icon}</span>
+                        </div>
+                        <h3 class="font-kid font-bold text-xl text-slate-800 mb-1">${lvl.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 font-medium mb-2">${lvl.subtitle}</p>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-block text-[11px] font-kid font-semibold px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                                ${lvl.guideLabel}
+                            </span>
+                            <span class="inline-block text-[11px] font-kid font-bold px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
+                                ${levelPoints}/50 pts
+                            </span>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div class="text-base tracking-wider">${starsVisual}</div>
+                        <span class="font-kid font-bold text-sm text-sky-600 group-hover:translate-x-1 transition-transform">
+                            ${isLevelDone ? 'Replay ➜' : 'Play ➜'}
+                        </span>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+
+        function hideAllViews() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('game-view').classList.add('hidden');
+            document.getElementById('complete-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+        }
+
+        function showLogin() {
+            hideAllViews();
+            document.getElementById('login-view').classList.remove('hidden');
+            renderLoginScreen();
+            updateHeaderUI();
+        }
+
+        function showHome() {
+            if (!gameState.isLoggedIn) {
+                showLogin();
+                return;
+            }
+            playSound('tap');
+            hideAllViews();
+            document.getElementById('home-view').classList.remove('hidden');
+            renderHomeScreen();
+            updateHeaderUI();
+        }
+
+        function showDashboard() {
+            playSound('tap');
+            hideAllViews();
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            renderDashboard();
+            updateHeaderUI();
+        }
+
+        function returnFromDashboard() {
+            if (gameState.isLoggedIn) {
+                showHome();
+            } else {
+                showLogin();
+            }
+        }
+
+        function startLevel(levelId) {
+            if (!gameState.isLoggedIn) {
+                showLogin();
+                return;
+            }
+            playSound('tap');
+            gameState.currentLevelId = levelId;
+            gameState.currentQuestionIdx = 0;
+            gameState.questions = buildLevelQuestions(levelId);
+
+            const meta = LEVELS_META.find(l => l.id === levelId);
+            document.getElementById('level-badge').textContent = meta.shortName;
+            document.getElementById('level-badge').className = `px-3 py-1 rounded-xl ${meta.badgeBg} text-white font-kid font-bold text-sm shadow-sm`;
+            document.getElementById('level-title').textContent = meta.title;
+            document.getElementById('level-instruction').textContent = meta.instruction;
+
+            hideAllViews();
+            const gameView = document.getElementById('game-view');
+            gameView.classList.remove('hidden');
+            gameView.classList.add('flex');
+
+            updateHeaderUI();
+            renderQuestion();
+        }
+
+        /**
+         * ============================================================================
+         * 5. SLOT MANAGEMENT, UNIFIED $/¢ FORMATTING & KEYPAD CONTROLS
+         * ============================================================================
+         */
+        function registerSlot(id, type) {
+            gameState.slotOrder.push(id);
+            gameState.slotTypes[id] = type;
+            gameState.slotValues[id] = '';
+            if (type === 'money') {
+                gameState.moneyParts[id] = { digits: '', unit: '' };
+            }
+        }
+
+        function makeSlotHTML(id, widthClass, heightClass, textSizeClass, placeholder = '?') {
+            return `
+            <div id="slot-${id}" onclick="selectSlot('${id}')"
+                class="answer-slot inline-flex items-center justify-center ${widthClass} ${heightClass} ${textSizeClass} font-kid font-bold text-sky-900 px-2 mx-1">
+                <span class="text-slate-300">${placeholder}</span>
+            </div>`;
+        }
+
+        function selectSlot(id) {
+            if (gameState.questionSolved) return;
+            gameState.activeSlotId = id;
+            gameState.slotOrder.forEach(slotId => {
+                const el = document.getElementById(`slot-${slotId}`);
+                if (!el) return;
+                el.classList.remove('active-slot', 'wrong-slot');
+                if (slotId === id) {
+                    el.classList.add('active-slot');
+                }
+            });
+            renderKeypadForSlot(id);
+        }
+
+        function renderSlotValue(id) {
+            const el = document.getElementById(`slot-${id}`);
+            if (!el) return;
+            const val = gameState.slotValues[id];
+            const type = gameState.slotTypes[id];
+            const placeholder = type === 'operator' ? '±' : '?';
+            if (val && val.length > 0) {
+                el.innerHTML = `<span>${val}</span>`;
+            } else {
+                el.innerHTML = `<span class="text-slate-300">${placeholder}</span>`;
+            }
+        }
+
+        function syncMoneySlot(id) {
+            const part = gameState.moneyParts[id] || { digits: '', unit: '' };
+            if (!part.digits && !part.unit) {
+                gameState.slotValues[id] = '';
+            } else if (part.unit === '$') {
+                gameState.slotValues[id] = '$' + part.digits;
+            } else if (part.unit === '¢') {
+                gameState.slotValues[id] = part.digits + '¢';
+            } else {
+                gameState.slotValues[id] = part.digits;
+            }
+            renderSlotValue(id);
+        }
+
+        function inputKey(key) {
+            if (gameState.questionSolved || !gameState.activeSlotId) return;
+            const id = gameState.activeSlotId;
+            const type = gameState.slotTypes[id];
+            playSound('tap');
+
+            const el = document.getElementById(`slot-${id}`);
+            if (el) el.classList.remove('wrong-slot');
+
+            if (type === 'number') {
+                if (key === 'BACK') {
+                    gameState.slotValues[id] = (gameState.slotValues[id] || '').slice(0, -1);
+                } else if (/^\d$/.test(key)) {
+                    const curr = gameState.slotValues[id] || '';
+                    if (curr.length < 3) {
+                        gameState.slotValues[id] = curr + key;
+                    }
+                }
+                renderSlotValue(id);
+                if (id === 'qty') updateExchangePreview();
+            } else if (type === 'money') {
+                const part = gameState.moneyParts[id] || { digits: '', unit: '' };
+                if (key === 'BACK') {
+                    if (part.unit === '¢') {
+                        part.unit = '';
+                    } else if (part.digits.length > 0) {
+                        part.digits = part.digits.slice(0, -1);
+                    } else if (part.unit === '$') {
+                        part.unit = '';
+                    }
+                } else if (key === '$' || key === '¢') {
+                    part.unit = key;
+                } else if (/^\d$/.test(key)) {
+                    if (part.digits.length < 3) {
+                        part.digits += key;
+                    }
+                }
+                gameState.moneyParts[id] = part;
+                syncMoneySlot(id);
+            } else if (type === 'operator') {
+                if (key === 'BACK') {
+                    gameState.slotValues[id] = '';
+                } else if (key === '+' || key === '-') {
+                    gameState.slotValues[id] = key;
+                }
+                renderSlotValue(id);
+            } else if (type === 'setLetter') {
+                if (key === 'BACK') {
+                    gameState.slotValues[id] = '';
+                } else {
+                    gameState.slotValues[id] = key;
+                }
+                renderSlotValue(id);
+            }
+        }
+
+        function renderKeypadForSlot(id) {
+            const container = document.getElementById('keypad-container');
+            if (!container) return;
+            const type = gameState.slotTypes[id];
+            const q = gameState.questions[gameState.currentQuestionIdx];
+
+            const numBtn = (n) => `
+                <button type="button" onclick="inputKey('${n}')"
+                    class="btn-3d w-10 h-11 sm:w-11 sm:h-12 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-800 font-kid font-bold text-lg border-2 border-slate-200 shadow-[0_3px_0_#cbd5e1]">
+                    ${n}
+                </button>`;
+
+            const backBtn = `
+                <button type="button" onclick="inputKey('BACK')"
+                    class="btn-3d px-3 h-11 sm:h-12 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-kid font-bold text-base border-2 border-rose-200 shadow-[0_3px_0_#fecdd3]">
+                    ⌫
+                </button>`;
+
+            if (type === 'number') {
+                container.innerHTML = `
+                    ${['1','2','3','4','5','6','7','8','9','0'].map(numBtn).join('')}
+                    ${backBtn}
+                `;
+            } else if (type === 'money') {
+                container.innerHTML = `
+                    <div class="w-full flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                        ${['1','2','3','4','5','6','7','8','9','0'].map(numBtn).join('')}
+                        <button type="button" onclick="inputKey('$')"
+                            class="btn-3d px-3.5 h-11 sm:h-12 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-kid font-bold text-lg border-2 border-emerald-300 shadow-[0_3px_0_#6ee7b7]">
+                            $ (front)
+                        </button>
+                        <button type="button" onclick="inputKey('¢')"
+                            class="btn-3d px-3.5 h-11 sm:h-12 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-kid font-bold text-lg border-2 border-amber-300 shadow-[0_3px_0_#fcd34d]">
+                            ¢ (back)
+                        </button>
+                        ${backBtn}
+                    </div>
+                `;
+            } else if (type === 'operator') {
+                container.innerHTML = `
+                    <button type="button" onclick="inputKey('+')"
+                        class="btn-3d px-6 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-kid font-bold text-2xl border-2 border-sky-300 shadow-[0_3px_0_#7dd3fc]">
+                        + (Add)
+                    </button>
+                    <button type="button" onclick="inputKey('-')"
+                        class="btn-3d px-6 h-12 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-kid font-bold text-2xl border-2 border-amber-300 shadow-[0_3px_0_#fcd34d]">
+                        − (Subtract)
+                    </button>
+                    ${backBtn}
+                `;
+            } else if (type === 'setLetter') {
+                const s1 = q.set1Name || 'A';
+                const s2 = q.set2Name || 'B';
+                container.innerHTML = `
+                    <button type="button" onclick="inputKey('${s1}')"
+                        class="btn-3d px-6 h-12 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-kid font-bold text-lg border-2 border-sky-300 shadow-[0_3px_0_#7dd3fc]">
+                        Set ${s1}
+                    </button>
+                    <button type="button" onclick="inputKey('${s2}')"
+                        class="btn-3d px-6 h-12 rounded-2xl bg-teal-100 hover:bg-teal-200 text-teal-800 font-kid font-bold text-lg border-2 border-teal-300 shadow-[0_3px_0_#5eead4]">
+                        Set ${s2}
+                    </button>
+                    ${backBtn}
+                `;
+            }
+        }
+
+        function renderQuestionDots() {
+            const dotsEl = document.getElementById('question-dots');
+            if (!dotsEl) return;
+            const lvlStars = gameState.starsByLevel[gameState.currentLevelId];
+            dotsEl.innerHTML = Array.from({ length: 5 }, (_, i) => {
+                const isCurrent = i === gameState.currentQuestionIdx;
+                const isDone = lvlStars[i];
+                let cls = 'w-3.5 h-3.5 rounded-full transition-all ';
+                if (isDone) cls += 'bg-amber-400 ring-2 ring-amber-200';
+                else if (isCurrent) cls += 'bg-sky-500 scale-125 ring-2 ring-sky-200';
+                else cls += 'bg-slate-200';
+                return `<span class="${cls}"></span>`;
+            }).join('');
+            document.getElementById('question-counter-text').textContent = `${gameState.currentQuestionIdx + 1}/5`;
+        }
+
+        function renderFinaleTrailProgress() {
+            const banner = document.getElementById('finale-trail-banner');
+            if (!banner) return;
+            if (gameState.currentLevelId !== 6) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            const idx = gameState.currentQuestionIdx;
+            document.getElementById('finale-step-label').textContent = `Stop ${idx + 1} of 5`;
+            const stopsEl = document.getElementById('finale-trail-stops');
+            stopsEl.innerHTML = FINALE_STOPS.map((st, i) => {
+                const done = gameState.starsByLevel[6][i];
+                const active = i === idx;
+                let cardCls = 'rounded-2xl p-2 text-center border-2 transition-all flex flex-col items-center justify-center ';
+                if (done) {
+                    cardCls += 'bg-emerald-100 border-emerald-400 text-emerald-900';
+                } else if (active) {
+                    cardCls += 'bg-amber-100 border-amber-500 text-amber-950 scale-105 shadow-sm';
+                } else {
+                    cardCls += 'bg-white/70 border-slate-200 text-slate-400';
+                }
+                return `
+                <div class="${cardCls}">
+                    <span class="text-base sm:text-lg leading-none">${done ? '✅' : st.icon}</span>
+                    <span class="font-kid font-bold text-[10px] sm:text-xs mt-1 leading-tight">${st.name}</span>
+                </div>`;
+            }).join('');
+        }
+
+        function renderQuestion() {
+            const lvl = gameState.currentLevelId;
+            const q = gameState.questions[gameState.currentQuestionIdx];
+            const effectiveSkill = (lvl === 6) ? q.skillType : lvl;
+
+            gameState.slotValues = {};
+            gameState.moneyParts = {};
+            gameState.slotTypes = {};
+            gameState.slotOrder = [];
+            gameState.activeSlotId = null;
+            gameState.questionSolved = false;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+            document.getElementById('next-question-btn').classList.add('hidden');
+            document.getElementById('check-btn').classList.remove('hidden');
+
+            const helperBanner = document.getElementById('helper-banner');
+            if (effectiveSkill === 2 || effectiveSkill === 4) {
+                helperBanner.classList.remove('hidden');
+            } else {
+                helperBanner.classList.add('hidden');
+            }
+
+            renderQuestionDots();
+            renderFinaleTrailProgress();
+            const stage = document.getElementById('question-stage');
+            const letterTag = String.fromCharCode(97 + gameState.currentQuestionIdx); // (a) - (e)
+            updateGuidePrompt('happy', q.prompt);
+
+            const finaleStoryBannerHTML = (lvl === 6) ? `
+                <div class="w-full bg-gradient-to-r from-amber-100/80 via-yellow-50 to-emerald-100/80 border-2 border-amber-300 rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div>
+                        <span class="inline-block bg-amber-600 text-white font-kid font-bold text-[11px] px-2.5 py-0.5 rounded-full mr-1.5">
+                            ${q.stopTitle}
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${q.storyCaption}</span>
+                    </div>
+                </div>` : '';
+
+            if (effectiveSkill === 1) {
+                registerSlot('val', 'number');
+                stage.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-5">
+                        ${finaleStoryBannerHTML || `<div class="self-start font-kid font-bold text-lg text-sky-600 bg-sky-50 px-3 py-1 rounded-xl border border-sky-200">(${letterTag})</div>`}
+                        <div class="p-4 sm:p-6 bg-slate-50/80 rounded-3xl border-2 border-dashed border-slate-200 flex items-center justify-center">
+                            ${renderCurrencySVG(q.denom, true, 'scale-110 sm:scale-125')}
+                        </div>
+                        <div class="flex items-center justify-center text-2xl sm:text-3xl font-kid font-bold text-slate-700">
+                            ${q.prefix ? `<span class="mr-1 text-emerald-600">${q.prefix}</span>` : ''}
+                            ${makeSlotHTML('val', 'w-24 sm:w-28', 'h-14 sm:h-16', 'text-2xl sm:text-3xl', '?')}
+                            ${q.suffix ? `<span class="ml-1 text-amber-600">${q.suffix}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (effectiveSkill === 2) {
+                registerSlot('amount', 'money');
+                stage.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-5">
+                        ${finaleStoryBannerHTML || `<div class="self-start font-kid font-bold text-lg text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl border border-emerald-200">(${letterTag})</div>`}
+                        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 p-4 sm:p-6 bg-emerald-50/40 rounded-3xl border-2 border-emerald-100 w-full">
+                            ${q.items.map(d => renderCurrencySVG(d, true)).join('')}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-lg sm:text-xl font-kid font-bold text-slate-700">
+                            <span>Total amount:</span>
+                            ${makeSlotHTML('amount', 'w-32 sm:w-36', 'h-14 sm:h-16', 'text-2xl sm:text-3xl', '?')}
+                        </div>
+                    </div>
+                `;
+            } else if (effectiveSkill === 3) {
+                registerSlot('qty', 'number');
+                stage.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-5">
+                        ${finaleStoryBannerHTML || `<div class="self-start font-kid font-bold text-lg text-amber-600 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">(${letterTag})</div>`}
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 p-4 sm:p-6 bg-amber-50/40 rounded-3xl border-2 border-amber-100 w-full">
+                            <div class="flex flex-col items-center gap-1">
+                                ${renderCurrencySVG(q.leftDenom, true)}
+                                <span class="text-xs font-bold text-slate-500">${q.leftLabel}</span>
+                            </div>
+                            <div class="text-3xl sm:text-4xl font-kid font-bold text-amber-500">⟷</div>
+                            <div class="flex items-center gap-2">
+                                ${makeSlotHTML('qty', 'w-20 sm:w-24', 'h-14 sm:h-16', 'text-2xl sm:text-3xl', '?')}
+                                <span class="font-kid font-bold text-xl text-slate-400">×</span>
+                                <div class="flex flex-col items-center gap-1">
+                                    ${renderCurrencySVG(q.rightDenom, true)}
+                                    <span class="text-xs font-bold text-slate-500">${q.rightLabel}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Live visual preview of smaller coins/notes -->
+                        <div id="exchange-preview" class="min-h-[44px] flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-medium">
+                            Type a number to see the ${q.rightLabel} pieces line up!
+                        </div>
+                    </div>
+                `;
+            } else if (effectiveSkill === 4) {
+                registerSlot('s1', 'money');
+                registerSlot('s2', 'money');
+                registerSlot('greater', 'money');
+                registerSlot('smaller', 'money');
+                registerSlot('setFirst', 'setLetter');
+                registerSlot('setSecond', 'setLetter');
+
+                stage.innerHTML = `
+                    <div class="w-full flex flex-col gap-5">
+                        ${finaleStoryBannerHTML}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Set 1 Box -->
+                            <div class="rounded-3xl border-3 border-sky-300 bg-sky-50/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+                                <div class="text-center">
+                                    <span class="inline-block bg-sky-500 text-white font-kid font-bold text-sm px-4 py-1 rounded-full shadow-sm">
+                                        Set ${q.set1Name}
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-center gap-2 min-h-[82px]">
+                                    ${q.set1Items.map(d => renderCurrencySVG(d, true, 'scale-90')).join('')}
+                                </div>
+                                <div class="flex items-center justify-center gap-1 pt-2 border-t border-sky-200/60">
+                                    <span class="text-xs font-bold text-slate-500 mr-1">Total:</span>
+                                    ${makeSlotHTML('s1', 'w-24 sm:w-28', 'h-12', 'text-xl', '?')}
+                                </div>
+                            </div>
+
+                            <!-- Set 2 Box -->
+                            <div class="rounded-3xl border-3 border-teal-300 bg-teal-50/30 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+                                <div class="text-center">
+                                    <span class="inline-block bg-teal-500 text-white font-kid font-bold text-sm px-4 py-1 rounded-full shadow-sm">
+                                        Set ${q.set2Name}
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-center gap-2 min-h-[82px]">
+                                    ${q.set2Items.map(d => renderCurrencySVG(d, true, 'scale-90')).join('')}
+                                </div>
+                                <div class="flex items-center justify-center gap-1 pt-2 border-t border-teal-200/60">
+                                    <span class="text-xs font-bold text-slate-500 mr-1">Total:</span>
+                                    ${makeSlotHTML('s2', 'w-24 sm:w-28', 'h-12', 'text-xl', '?')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Comparison Sentences -->
+                        <div class="bg-purple-50/60 rounded-2xl p-4 border-2 border-purple-100 flex flex-col gap-3 text-base sm:text-lg font-kid font-semibold text-slate-700">
+                            <div class="flex flex-wrap items-center justify-center gap-1">
+                                ${makeSlotHTML('greater', 'w-24 sm:w-28', 'h-12', 'text-xl', '?')}
+                                <span class="mx-1">is greater than</span>
+                                ${makeSlotHTML('smaller', 'w-24 sm:w-28', 'h-12', 'text-xl', '?')}
+                                <span>.</span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-1">
+                                <span>Set</span>
+                                ${makeSlotHTML('setFirst', 'w-14 sm:w-16', 'h-11', 'text-lg', '?')}
+                                <span>has <span class="underline decoration-purple-400 decoration-2 font-bold text-purple-800">${q.compareWord}</span> money than Set</span>
+                                ${makeSlotHTML('setSecond', 'w-14 sm:w-16', 'h-11', 'text-lg', '?')}
+                                <span>.</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (effectiveSkill === 5) {
+                registerSlot('eq1', 'number');
+                registerSlot('op', 'operator');
+                registerSlot('eq2', 'number');
+                registerSlot('eqRes', 'number');
+                registerSlot('fin', 'money');
+
+                stage.innerHTML = `
+                    <div class="w-full flex flex-col items-center gap-4">
+                        ${finaleStoryBannerHTML}
+                        <!-- Story Card -->
+                        <div class="w-full bg-rose-50/50 rounded-3xl p-4 sm:p-5 border-2 border-rose-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div class="space-y-1.5 text-left font-kid font-semibold text-base sm:text-lg text-slate-800">
+                                ${q.storyLines.map(line => `<p>${line}</p>`).join('')}
+                            </div>
+                            <div class="shrink-0">
+                                ${renderStoryIllustration(q.illustration)}
+                            </div>
+                        </div>
+
+                        <!-- Number Sentence Row -->
+                        <div class="flex flex-wrap items-center justify-center gap-1.5 text-xl sm:text-2xl font-kid font-bold text-slate-700 pt-1">
+                            ${makeSlotHTML('eq1', 'w-16 sm:w-20', 'h-12 sm:h-14', 'text-xl', '?')}
+                            ${makeSlotHTML('op', 'w-12 sm:w-14', 'h-12 sm:h-14', 'text-2xl', '±')}
+                            ${makeSlotHTML('eq2', 'w-16 sm:w-20', 'h-12 sm:h-14', 'text-xl', '?')}
+                            <span class="mx-1">=</span>
+                            ${makeSlotHTML('eqRes', 'w-16 sm:w-20', 'h-12 sm:h-14', 'text-xl', '?')}
+                        </div>
+
+                        <!-- Final Sentence Row -->
+                        <div class="flex flex-wrap items-center justify-center gap-1.5 text-lg sm:text-xl font-kid font-semibold text-slate-700">
+                            <span>${q.sentenceBefore}</span>
+                            ${makeSlotHTML('fin', 'w-24 sm:w-28', 'h-12', 'text-xl', '?')}
+                            <span>${q.sentenceAfter}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (gameState.slotOrder.length > 0) {
+                selectSlot(gameState.slotOrder[0]);
+            }
+        }
+
+        function updateExchangePreview() {
+            const q = gameState.questions[gameState.currentQuestionIdx];
+            const qty = parseInt(gameState.slotValues['qty'] || '0', 10);
+            const previewEl = document.getElementById('exchange-preview');
+            if (!previewEl) return;
+
+            if (!qty || qty <= 0) {
+                previewEl.innerHTML = `Type a number to see the ${q.rightLabel} pieces line up!`;
+                return;
+            }
+
+            const capped = Math.min(qty, 12);
+            let html = '';
+            for (let i = 0; i < capped; i++) {
+                html += renderCurrencySVG(q.rightDenom, false, 'scale-75 -mx-1');
+            }
+            if (qty > 12) {
+                html += `<span class="font-kid font-bold text-amber-700 ml-2">+ ${qty - 12} more</span>`;
+            }
+            previewEl.innerHTML = html;
+        }
+
+        /**
+         * ============================================================================
+         * 6. ANSWER CHECKING, HINTS & PROGRESSION
+         * ============================================================================
+         */
+        function showFeedback(isSuccess, title, desc) {
+            const box = document.getElementById('feedback-box');
+            const emoji = document.getElementById('feedback-emoji');
+            const titleEl = document.getElementById('feedback-title');
+            const descEl = document.getElementById('feedback-desc');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+            if (isSuccess) {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                emoji.textContent = '🎉';
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                emoji.textContent = '🤔';
+            }
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+        }
+
+        function showHint() {
+            playSound('tap');
+            const q = gameState.questions[gameState.currentQuestionIdx];
+            updateGuidePrompt('thinking', q.hint);
+            showFeedback(false, 'Trail Hint 💡', q.hint);
+        }
+
+        function markSlotResult(id, isCorrect) {
+            const el = document.getElementById(`slot-${id}`);
+            if (!el) return;
+            el.classList.remove('active-slot', 'correct-slot', 'wrong-slot');
+            el.classList.add(isCorrect ? 'correct-slot' : 'wrong-slot');
+        }
+
+        function checkCurrentAnswer() {
+            if (gameState.questionSolved) return;
+            const lvl = gameState.currentLevelId;
+            const q = gameState.questions[gameState.currentQuestionIdx];
+            const effectiveSkill = (lvl === 6) ? q.skillType : lvl;
+            const v = gameState.slotValues;
+
+            // Check if any slot is empty or missing digits in a money slot
+            const incompleteSlot = gameState.slotOrder.find(id => {
+                if (gameState.slotTypes[id] === 'money') {
+                    const p = gameState.moneyParts[id] || { digits: '', unit: '' };
+                    return !p.digits;
+                }
+                return !v[id];
+            });
+
+            if (incompleteSlot) {
+                playSound('wrong');
+                selectSlot(incompleteSlot);
+                markSlotResult(incompleteSlot, false);
+                updateGuidePrompt('thinking', 'Fill in all the blue answer boxes first before we check!');
+                showFeedback(false, 'Almost Ready!', 'Please fill in every answer box before checking.');
+                return;
+            }
+
+            // Check if any money slot forgot the $ or ¢ unit
+            const missingUnitSlot = gameState.slotOrder.find(id => {
+                if (gameState.slotTypes[id] === 'money') {
+                    const p = gameState.moneyParts[id] || { digits: '', unit: '' };
+                    return !p.unit;
+                }
+                return false;
+            });
+
+            if (missingUnitSlot) {
+                playSound('wrong');
+                selectSlot(missingUnitSlot);
+                markSlotResult(missingUnitSlot, false);
+                updateGuidePrompt('thinking', 'Remember to tap $ (in front) for dollars or ¢ (at the back) for cents!');
+                showFeedback(false, 'Add $ or ¢!', 'Tap $ in front for dollars, or ¢ at the back for cents.');
+                return;
+            }
+
+            let allCorrect = true;
+
+            if (effectiveSkill === 1) {
+                const ok = v.val === q.ans;
+                markSlotResult('val', ok);
+                allCorrect = ok;
+            } else if (effectiveSkill === 2) {
+                const ok = v.amount === q.ans;
+                markSlotResult('amount', ok);
+                allCorrect = ok;
+            } else if (effectiveSkill === 3) {
+                const ok = v.qty === q.ans;
+                markSlotResult('qty', ok);
+                allCorrect = ok;
+            } else if (effectiveSkill === 4) {
+                const checks = {
+                    s1: v.s1 === q.set1Ans,
+                    s2: v.s2 === q.set2Ans,
+                    greater: v.greater === q.greaterAns,
+                    smaller: v.smaller === q.smallerAns,
+                    setFirst: v.setFirst === q.firstSetAns,
+                    setSecond: v.setSecond === q.secondSetAns
+                };
+                Object.entries(checks).forEach(([id, ok]) => {
+                    markSlotResult(id, ok);
+                    if (!ok) allCorrect = false;
+                });
+            } else if (effectiveSkill === 5) {
+                const directEq = (v.eq1 === q.eqNum1 && v.eq2 === q.eqNum2);
+                const swappedEq = (q.eqOp === '+' && v.eq1 === q.altEqNum1 && v.eq2 === q.altEqNum2);
+                const eqNumsOk = directEq || swappedEq;
+                const opOk = v.op === q.eqOp;
+                const resOk = v.eqRes === q.eqRes;
+                const finOk = v.fin === q.finalAns;
+
+                markSlotResult('eq1', eqNumsOk);
+                markSlotResult('op', opOk);
+                markSlotResult('eq2', eqNumsOk);
+                markSlotResult('eqRes', resOk);
+                markSlotResult('fin', finOk);
+
+                allCorrect = eqNumsOk && opOk && resOk && finOk;
+            }
+
+            if (allCorrect) {
+                gameState.questionSolved = true;
+                gameState.starsByLevel[lvl][gameState.currentQuestionIdx] = true;
+                playSound('correct');
+                updateHeaderUI();
+                renderQuestionDots();
+                renderFinaleTrailProgress();
+
+                if (typeof window.saveProgressToCloud === 'function') {
+                    window.saveProgressToCloud();
+                }
+
+                const successMsg = (lvl === 6 && gameState.currentQuestionIdx === 4)
+                    ? "We unlocked the Golden Acorn Treehouse! +10 points earned!"
+                    : "Woohoo! Spot-on work, explorer! You earned +10 points & a gold star!";
+                updateGuidePrompt('celebrate', successMsg);
+                showFeedback(true, 'Awesome Job! (+10 pts)', `Total Score: ${getTotalPoints()} pts • Levels Completed: ${getCompletedLevelsText()}`);
+                document.getElementById('check-btn').classList.add('hidden');
+                const nextBtn = document.getElementById('next-question-btn');
+                nextBtn.textContent = (gameState.currentQuestionIdx < 4) ? 'Next ➜' : (lvl === 6 ? 'Unlock Treehouse 🏰' : 'Finish Level 🏆');
+                nextBtn.classList.remove('hidden');
+            } else {
+                playSound('wrong');
+                updateGuidePrompt('thinking', 'Check the red boxes carefully—tap Hint if you need a clue!');
+                showFeedback(false, 'Not Quite Yet!', 'Look closely at the red boxes and try again.');
+            }
+        }
+
+        function nextQuestion() {
+            playSound('tap');
+            if (gameState.currentQuestionIdx < 4) {
+                gameState.currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                showLevelComplete();
+            }
+        }
+
+        function showLevelComplete() {
+            playSound('levelup');
+            launchConfetti();
+
+            if (typeof window.saveProgressToCloud === 'function') {
+                window.saveProgressToCloud();
+            }
+
+            hideAllViews();
+            document.getElementById('complete-view').classList.remove('hidden');
+
+            const felixComp = document.getElementById('complete-felix-avatar');
+            const hazelComp = document.getElementById('complete-hazel-avatar');
+            if (felixComp) felixComp.innerHTML = renderMaleSquirrelSVG('celebrate', 84);
+            if (hazelComp) hazelComp.innerHTML = renderFemaleSquirrelSVG('celebrate', 84);
+
+            const meta = LEVELS_META.find(l => l.id === gameState.currentLevelId);
+            const isFinale = gameState.currentLevelId === 6;
+            const totalPts = getTotalPoints();
+            const completedText = getCompletedLevelsText();
+            document.getElementById('complete-level-tag').textContent = isFinale
+                ? '🏰 Golden Acorn Treehouse Unlocked!'
+                : `${meta.shortName}: ${meta.title} Complete!`;
+            document.getElementById('complete-summary').textContent = isFinale
+                ? `Hooray Class ${gameState.className} S/N ${gameState.studentSN}! You reached the Golden Acorn Treehouse with ${totalPts} pts (Levels Completed: ${completedText})!`
+                : `Great job Class ${gameState.className} S/N ${gameState.studentSN}! You now have ${totalPts} pts • Levels Completed: ${completedText}!`;
+
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            if (gameState.currentLevelId < 6) {
+                nextLevelBtn.textContent = `Start Level ${gameState.currentLevelId + 1} ➜`;
+            } else {
+                nextLevelBtn.textContent = 'Back to Level Map 🗺️';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. LIVE SCORE DASHBOARD RENDERING & FILTERING
+         * ============================================================================
+         */
+        function renderDashboard() {
+            const records = typeof window.getLeaderboardRecords === 'function' ? window.getLeaderboardRecords() : [];
+            const totalPlayers = records.length;
+
+            let sumScore = 0;
+            let topScore = 0;
+            records.forEach(r => {
+                const s = Number(r.score) || 0;
+                sumScore += s;
+                if (s > topScore) topScore = s;
+            });
+
+            const avgScore = totalPlayers > 0 ? Math.round(sumScore / totalPlayers) : 0;
+            const avgPct = Math.round((avgScore / MAX_POINTS) * 100);
+            const topPct = Math.round((topScore / MAX_POINTS) * 100);
+
+            const kpiPlayers = document.getElementById('kpi-total-players');
+            const kpiAvg = document.getElementById('kpi-avg-score');
+            const kpiTop = document.getElementById('kpi-top-score');
+            if (kpiPlayers) kpiPlayers.textContent = `${totalPlayers} / 40`;
+            if (kpiAvg) kpiAvg.textContent = `${avgScore} pts (${avgPct}%)`;
+            if (kpiTop) kpiTop.textContent = `${topScore} pts (${topPct}%)`;
+
+            renderDashboardTable();
+        }
+
+        function getRecordCompletedLevels(rec) {
+            // 1. Prefer exact per-level star map when available
+            if (rec.starsByLevel) {
+                try {
+                    const parsed = typeof rec.starsByLevel === 'string'
+                        ? JSON.parse(rec.starsByLevel)
+                        : rec.starsByLevel;
+                    const done = [];
+                    for (let lvl = 1; lvl <= 6; lvl++) {
+                        if (Array.isArray(parsed[lvl]) && parsed[lvl].every(Boolean)) {
+                            done.push(lvl);
+                        }
+                    }
+                    return done;
+                } catch (e) {
+                    // Fall through to text parsing
+                }
+            }
+
+            // 2. Next check explicit completedLevelsList string (e.g. "L1, L3, L6")
+            if (rec.completedLevelsList && typeof rec.completedLevelsList === 'string') {
+                const matches = rec.completedLevelsList.match(/[1-6]/g);
+                if (matches && matches.length > 0) {
+                    return [...new Set(matches.map(Number))].sort((a, b) => a - b);
+                }
+            }
+
+            // 3. Fallback for legacy sheet rows that only recorded a count
+            const legacyCount = Math.min(6, Math.max(0, Number(rec.levelsCompleted) || 0));
+            return Array.from({ length: legacyCount }, (_, i) => i + 1);
+        }
+
+        function renderDashboardTable() {
+            const tbody = document.getElementById('leaderboard-tbody');
+            if (!tbody) return;
+
+            const records = typeof window.getLeaderboardRecords === 'function' ? [...window.getLeaderboardRecords()] : [];
+            const above80Only = document.getElementById('filter-above-80')?.checked || false;
+
+            // Sort by highest score first, then by S/N ascending for ties
+            records.sort((a, b) => {
+                const diff = (Number(b.score) || 0) - (Number(a.score) || 0);
+                if (diff !== 0) return diff;
+                return (Number(a.sn) || 999) - (Number(b.sn) || 999);
+            });
+
+            const filtered = above80Only
+                ? records.filter(r => {
+                    const pct = typeof r.percentage === 'number' ? r.percentage : Math.round(((Number(r.score) || 0) / MAX_POINTS) * 100);
+                    return pct > 80;
+                })
+                : records;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400 font-kid font-medium">
+                            ${above80Only ? 'No pupils with scores above 80% yet. Keep playing to reach the top!' : 'No pupil scores recorded yet. Log in with your S/N (1–40) to begin!'}
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((rec, idx) => {
+                const snNum = Number(rec.sn) || '-';
+                const score = Number(rec.score) || 0;
+                const pct = typeof rec.percentage === 'number' ? rec.percentage : Math.round((score / MAX_POINTS) * 100);
+                const doneLevels = getRecordCompletedLevels(rec);
+                const levelBadgesHTML = [1, 2, 3, 4, 5, 6].map(lvl => {
+                    const isDone = doneLevels.includes(lvl);
+                    return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md font-kid font-bold text-[11px] ${
+                        isDone
+                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            : 'bg-slate-100 text-slate-400 border border-slate-200'
+                    }" title="${isDone ? `Level ${lvl} Completed` : `Level ${lvl} Not Completed`}">L${lvl}</span>`;
+                }).join(' ');
+                const isMe = gameState.isLoggedIn && Number(rec.sn) === Number(gameState.studentSN);
+                const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const dateStr = rec.updatedAt
+                    ? new Date(rec.updatedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : 'Just now';
+
+                return `
+                <tr class="${isMe ? 'bg-amber-50/90 font-semibold' : 'hover:bg-slate-50'}">
+                    <td class="py-3 px-3 sm:px-4 font-kid font-bold text-base">${rankBadge}</td>
+                    <td class="py-3 px-3 sm:px-4 font-kid font-bold text-sky-700">
+                        S/N ${snNum}
+                        ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px]">YOU</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 sm:px-4">
+                        <div class="flex flex-wrap items-center gap-1">${levelBadgesHTML}</div>
+                    </td>
+                    <td class="py-3 px-3 sm:px-4">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl font-kid font-bold ${pct > 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
+                            ${score} pts (${pct}%)
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 sm:px-4 text-slate-500 text-xs">${dateStr}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function replayCurrentLevel() {
+            startLevel(gameState.currentLevelId);
+        }
+
+        function goToNextLevel() {
+            if (gameState.currentLevelId < 6) {
+                startLevel(gameState.currentLevelId + 1);
+            } else {
+                showHome();
+            }
+        }
+
+        // Physical Keyboard Support for Desktop / Laptop Users
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('game-view').classList.contains('hidden')) return;
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (gameState.questionSolved) {
+                    nextQuestion();
+                } else {
+                    checkCurrentAnswer();
+                }
+                return;
+            }
+
+            if (gameState.questionSolved) return;
+
+            if (/^\d$/.test(e.key)) {
+                inputKey(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                inputKey('BACK');
+            } else if (e.key === '$') {
+                inputKey('$');
+            } else if (e.key.toLowerCase() === 'c') {
+                inputKey('¢');
+            } else if (e.key === '+' || e.key === '-') {
+                inputKey(e.key);
+            } else if (e.key === 'Tab' && gameState.slotOrder.length > 1) {
+                e.preventDefault();
+                const idx = gameState.slotOrder.indexOf(gameState.activeSlotId);
+                const nextIdx = (idx + 1) % gameState.slotOrder.length;
+                selectSlot(gameState.slotOrder[nextIdx]);
+            }
+        });
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#facc15', '#38bdf8', '#4ade80', '#f472b6', '#fb923c', '#a78bfa'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2.5,
+                vx: (Math.random() - 0.5) * 2.5,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.15
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.angle += p.spin;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 130) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // Initialize the application on load
+        window.onload = function () {
+            renderLoginScreen();
+            updateHeaderUI();
+        };
+    </script>
+</body>
+</html>
